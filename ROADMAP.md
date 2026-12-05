@@ -39,3 +39,10 @@
 
 - [x] `build.sh` keeps the `.git` file out of the zip on both paths, and its Python fallback (taken when there is no `zip` command, as in Git Bash) names the zip `FS25_FuelCosts.zip` instead of after the folder, so `--deploy` copies the zip it just built rather than a missing or stale one.
 - Build tooling only, no in-game check (TESTING row 575). Found by a fleet sweep that built every mod once from development in a throwaway worktree, on Tyson's word of 2026-10-14.
+
+## 2026-12-05: season values follow the game's season numbers (#31)
+
+- [x] Each season uses its own fuel price factor (spring 0.97, summer 1.00, autumn 1.05, winter 1.10), and the Fuel tab shows the correct season name, percent and color. Before, each season used the factor and name of the next season, and winter used none ("?", +0%).
+- [x] Unit tests: 74 passed, 0 failed (new `FC-31-season_numbering_test.lua`, 27 checks; 5 passed, 22 failed on the unchanged source). Mutation battery: 13 of 13 killed.
+- [x] In game (FS25 1.25.1.0, single player, time run through all four seasons): development 4 passed, 20 failed; this branch 24 passed, 0 failed.
+- [~] Not proved: multiplayer. The season factor still moves only the limits of the daily price band, not the price itself (a separate finding, not changed here).

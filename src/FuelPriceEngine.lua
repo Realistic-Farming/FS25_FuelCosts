@@ -53,7 +53,7 @@ function FuelPriceEngine:onDayChanged(currentDay)
     local seasonMod = 1.0
     if self.settings.seasonalEffects then
         local season = g_currentMission and g_currentMission.environment
-            and g_currentMission.environment.currentSeason or 2
+            and g_currentMission.environment.currentSeason or Season.AUTUMN
         seasonMod = FuelConstants.SEASONAL[season] or 1.0
     end
 

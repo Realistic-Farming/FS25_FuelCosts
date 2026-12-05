@@ -24,12 +24,13 @@ FuelConstants = {
     },
 
     -- Seasonal price modifiers (multiplied on top of base)
-    -- FS25 currentSeason is 0-indexed: 0=Spring, 1=Summer, 2=Autumn, 3=Winter
+    -- Keyed by the engine's Season values, which environment.currentSeason uses:
+    -- Season.SPRING=1, SUMMER=2, AUTUMN=3, WINTER=4.
     SEASONAL = {
-        [0] = 0.97,   -- Spring  — mild demand
-        [1] = 1.00,   -- Summer  — baseline
-        [2] = 1.05,   -- Autumn  — harvest season peak
-        [3] = 1.10,   -- Winter  — cold weather premium
+        [Season.SPRING] = 0.97,   -- Spring: mild demand
+        [Season.SUMMER] = 1.00,   -- Summer: baseline
+        [Season.AUTUMN] = 1.05,   -- Autumn: harvest season demand
+        [Season.WINTER] = 1.10,   -- Winter: cold weather premium
     },
 
     -- Market shock events (random spikes/dips)

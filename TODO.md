@@ -40,3 +40,11 @@
 - [x] `build.sh`: keeps the `.git` file out of the zip on both paths, and its Python fallback (taken when there is no `zip` command, as in Git Bash) names the zip `FS25_FuelCosts.zip` instead of after the folder, so `--deploy` copies the zip it just built rather than a missing or stale one.
 - [x] Built from a worktree (Python fallback; this machine's Git Bash has no `zip`) before and after this change: development wrote `bf-FuelCosts.zip`, named after the folder, with 21 entries, one of them the worktree `.git` file; this branch writes `FS25_FuelCosts.zip` with 20, exactly that file removed, every other entry byte-identical (CRC), nothing added. The `zip` command path gets the same `.git` exclusion but was not run here.
 - Build tooling only, no in-game check (TESTING row 575).
+
+## 2026-12-05: season values follow the game's season numbers (#31)
+
+- [x] `src/config/Constants.lua`, `src/ui/FuelSettingsPanel.lua`: `SEASONAL`, `SEASON_NAMES` and `SEASON_COLORS` keyed by `Season.SPRING` to `Season.WINTER` (1 to 4), not 0 to 3. `src/FuelPriceEngine.lua` fallback `Season.AUTUMN` and panel fallback `Season.SPRING` keep the values the old `2` and `0` gave.
+- [x] Tests: `tools/test/lua/FC-31-season_numbering_test.lua` (27 checks), `tools/test/mutate_fc_season_numbering.py` (13 mutants, all killed). Suite 74 passed, 0 failed.
+- [x] In game, single player, all four seasons: development 4 passed, 20 failed; this branch 24 passed, 0 failed.
+- [~] Multiplayer not tested.
+- [ ] The season factor moves only the price band limits, not the price (separate finding).

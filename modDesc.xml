@@ -32,32 +32,32 @@
         <vi>Chi Phí Nhiên Liệu Thực Tế</vi>
     </title>
     <description>
-        <en>Diesel isn't free. Realistic Fuel Costs makes every litre count — fuel prices fluctuate daily based on market forces, seasons, and random supply shocks. Fill up when prices are low; plan your biggest field runs around the market. Configurable volatility, difficulty multipliers, and a live price HUD. Fully multiplayer with server-authoritative pricing.</en>
-        <de>Diesel ist nicht kostenlos. Realistische Kraftstoffkosten lässt jeden Liter zählen — Kraftstoffpreise schwanken täglich basierend auf Marktkräften, Jahreszeiten und zufälligen Versorgungsschocks. Tanken Sie, wenn die Preise niedrig sind; planen Sie Ihre größten Feldeinsätze rund um den Markt. Konfigurierbares Volatilität, Schwierigkeitsmultiplikatoren und ein Live-Preis-HUD. Vollständig multiplayer-fähig.</de>
-        <fr>Le diesel n'est pas gratuit. Les Coûts de Carburant Réalistes font compter chaque litre — les prix du carburant fluctuent quotidiennement selon les forces du marché, les saisons et les chocs d'approvisionnement aléatoires. Faites le plein quand les prix sont bas ; planifiez vos plus grands travaux aux champs en fonction du marché. Volatilité configurable, multiplicateurs de difficulté et HUD de prix en direct. Multijoueur complet.</fr>
-        <nl>Diesel is niet gratis. Realistische Brandstofkosten laat elke liter tellen — brandstofprijzen fluctueren dagelijks op basis van marktkrachten, seizoenen en willekeurige aanvoerschokken. Tank wanneer de prijzen laag zijn; plan uw grootste veldritten rond de markt. Configureerbare volatiliteit, moeilijkheidsgraadfactoren en een live prijs-HUD. Volledig multiplayer.</nl>
-        <it>Il diesel non è gratuito. I Costi del Carburante Realistici fanno contare ogni litro — i prezzi del carburante fluttuano quotidianamente in base alle forze di mercato, alle stagioni e a shock di approvvigionamento casuali. Rifornisci quando i prezzi sono bassi; pianifica i tuoi lavori più grandi in base al mercato. Volatilità configurabile, moltiplicatori di difficoltà e HUD prezzi in diretta. Multiplayer completo.</it>
-        <pl>Diesel nie jest darmowy. Realistyczne Koszty Paliwa sprawiają, że każdy litr ma znaczenie — ceny paliwa zmieniają się codziennie na podstawie sił rynkowych, pór roku i losowych szoków podażowych. Tankuj, gdy ceny są niskie; planuj największe prace polowe zgodnie z rynkiem. Konfigurowalna zmienność, mnożniki trudności i HUD z aktualną ceną. Pełna obsługa multiplayer.</pl>
-        <es>El diésel no es gratis. Los Costos de Combustible Realistas hacen que cada litro cuente — los precios del combustible fluctúan diariamente según las fuerzas del mercado, las estaciones y los shocks de suministro aleatorios. Llena el depósito cuando los precios sean bajos; planifica tus mayores trabajos de campo según el mercado. Volatilidad configurable, multiplicadores de dificultad y HUD de precio en vivo. Multijugador completo.</es>
-        <ea>El diésel no es gratis. Los Costos de Combustible Realistas hacen que cada litro cuente — los precios del combustible fluctúan diariamente según las fuerzas del mercado, las estaciones y los shocks de suministro aleatorios. Multijugador completo.</ea>
-        <pt>O diesel não é gratuito. Os Custos de Combustível Realistas fazem cada litro contar — os preços do combustível flutuam diariamente com base nas forças do mercado, nas estações e em choques de abastecimento aleatórios. Abasteça quando os preços estiverem baixos; planeje seus maiores trabalhos de campo em torno do mercado. Volatilidade configurável, multiplicadores de dificuldade e HUD de preço ao vivo. Multijogador completo.</pt>
-        <br>O diesel não é gratuito. Os Custos de Combustível Realistas fazem cada litro contar — os preços do combustível flutuam diariamente com base nas forças do mercado, nas estações e em choques de abastecimento aleatórios. Multijogador completo.</br>
-        <ru>Дизель не бесплатен. Реалистичные Затраты на Топливо делают каждый литр значимым — цены на топливо ежедневно колеблются под влиянием рыночных сил, сезонов и случайных перебоев в поставках. Заправляйтесь, когда цены низкие; планируйте крупные полевые работы с учётом рынка. Полная поддержка мультиплеера.</ru>
-        <uk>Дизель не безкоштовний. Реалістичні Витрати на Пальне роблять кожен літр значущим — ціни на пальне щодня коливаються під впливом ринкових сил, сезонів та випадкових перебоїв у поставках. Повна підтримка мультиплеєра.</uk>
-        <cz>Diesel není zdarma. Realistické Náklady na Palivo způsobují, že každý litr má cenu — ceny paliva každý den kolísají na základě tržních sil, ročních období a náhodných šoků nabídky. Plný multiplayer.</cz>
-        <hu>A dízel nem ingyenes. A Reális Üzemanyagköltségek minden litert számossá tesznek — az üzemanyagárak naponta ingadoznak a piaci erők, évszakok és véletlenszerű ellátási sokkok alapján. Teljes többjátékos támogatás.</hu>
-        <ro>Motorina nu este gratuită. Costurile Realiste de Combustibil fac fiecare litru să conteze — prețurile combustibilului fluctuează zilnic pe baza forțelor pieței, anotimpurilor și șocurilor aleatorii de aprovizionare. Multiplayer complet.</ro>
-        <tr>Dizel ücretsiz değil. Gerçekçi Yakıt Maliyetleri her litreyi önemli kılar — yakıt fiyatları piyasa güçlerine, mevsimlere ve rastgele tedarik şoklarına göre günlük olarak dalgalanır. Tam çok oyunculu destek.</tr>
-        <fi>Diesel ei ole ilmaista. Realistiset Polttoainekustannukset tekevät jokaisesta litrasta merkittävän — polttoaineen hinnat vaihtelevat päivittäin markkinavoiman, vuodenaikojen ja satunnaisten toimitusshokien perusteella. Täysi moninpelituki.</fi>
-        <no>Diesel er ikke gratis. Realistiske Drivstoffkostnader gjør hver liter viktig — drivstoffprisene svinger daglig basert på markedskrefter, årstider og tilfeldige forsyningssjokk. Full flerspillerstøtte.</no>
-        <sv>Diesel är inte gratis. Realistiska Bränslekostnader gör varje liter viktig — bränslepriserna varierar dagligen baserat på marknadskrafter, årstider och slumpmässiga försörjningschocker. Fullt flerspelsstöd.</sv>
-        <da>Diesel er ikke gratis. Realistiske Brændstofomkostninger gør hver liter vigtig — brændstofpriserne svinger dagligt baseret på markedskræfter, årstider og tilfældige forsyningschok. Fuld multiplayer-support.</da>
-        <kr>디젤은 무료가 아닙니다. 현실적인 연료 비용은 모든 리터를 중요하게 만듭니다 — 연료 가격은 시장 힘, 계절 및 무작위 공급 충격에 따라 매일 변동합니다. 완전한 멀티플레이어 지원.</kr>
-        <jp>ディーゼルは無料ではありません。リアルな燃料コストはすべてのリットルを重要にします — 燃料価格は市場の力、季節、ランダムな供給ショックに基づいて毎日変動します。完全マルチプレイヤー対応。</jp>
-        <ct>柴油不是免費的。真實燃料成本讓每一升都很重要 — 燃料價格每天根據市場力量、季節和隨機供應衝擊波動。完整多人遊戲支援。</ct>
-        <fc>柴油不是免费的。真实燃料成本让每一升都很重要 — 燃料价格每天根据市场力量、季节和随机供应冲击波动。完整多人游戏支持。</fc>
-        <id>Diesel tidak gratis. Biaya Bahan Bakar Realistis membuat setiap liter berarti — harga bahan bakar berfluktuasi setiap hari berdasarkan kekuatan pasar, musim, dan guncangan pasokan acak. Dukungan multiplayer penuh.</id>
-        <vi>Dầu diesel không miễn phí. Chi Phí Nhiên Liệu Thực Tế làm cho mỗi lít có giá trị — giá nhiên liệu biến động hàng ngày dựa trên lực lượng thị trường, mùa vụ và cú sốc nguồn cung ngẫu nhiên. Hỗ trợ đầy đủ nhiều người chơi.</vi>
+        <en>Diesel isn't free. Realistic Fuel Costs makes every litre count: the diesel price changes once a game month, starting from the map's own price, with a season effect, slow trends and about one big market move a year. Fill up when prices are low; plan your biggest field runs around the market. Configurable price movement, difficulty multipliers, and a live price HUD. Fully multiplayer with server-authoritative pricing.</en>
+        <de>Diesel ist nicht kostenlos. Realistische Kraftstoffkosten lässt jeden Liter zählen: Der Dieselpreis ändert sich einmal pro Spielmonat, ausgehend vom Preis der Karte, mit einem Jahreszeiteneffekt, langsamen Trends und etwa einer großen Marktbewegung pro Jahr. Tanken Sie, wenn die Preise niedrig sind; planen Sie Ihre größten Feldeinsätze rund um den Markt. Einstellbare Preisbewegung, Schwierigkeitsmultiplikatoren und ein Live-Preis-HUD. Vollständig multiplayer-fähig.</de>
+        <fr>Le diesel n'est pas gratuit. Les Coûts de Carburant Réalistes font compter chaque litre : le prix du gazole change une fois par mois de jeu, à partir du prix de la carte, avec un effet saisonnier, des tendances lentes et environ un grand mouvement de marché par an. Faites le plein quand les prix sont bas ; planifiez vos plus grands travaux aux champs en fonction du marché. Mouvement des prix configurable, multiplicateurs de difficulté et HUD de prix en direct. Multijoueur complet.</fr>
+        <nl>Diesel is niet gratis. Realistische Brandstofkosten laat elke liter tellen: de dieselprijs verandert één keer per spelmaand, uitgaande van de prijs van de kaart, met een seizoenseffect, langzame trends en ongeveer één grote marktbeweging per jaar. Tank wanneer de prijzen laag zijn; plan uw grootste veldritten rond de markt. Instelbare prijsbeweging, moeilijkheidsgraadfactoren en een live prijs-HUD. Volledig multiplayer.</nl>
+        <it>Il diesel non è gratuito. I Costi del Carburante Realistici fanno contare ogni litro: il prezzo del gasolio cambia una volta per mese di gioco, partendo dal prezzo della mappa, con un effetto stagionale, tendenze lente e circa un grande movimento di mercato all'anno. Rifornisci quando i prezzi sono bassi; pianifica i tuoi lavori più grandi in base al mercato. Movimento dei prezzi configurabile, moltiplicatori di difficoltà e HUD prezzi in diretta. Multiplayer completo.</it>
+        <pl>Diesel nie jest darmowy. Realistyczne Koszty Paliwa sprawiają, że każdy litr ma znaczenie: cena oleju napędowego zmienia się raz na miesiąc gry, zaczynając od ceny mapy, z efektem pory roku, powolnymi trendami i około jednym dużym ruchem rynku w roku. Tankuj, gdy ceny są niskie; planuj największe prace polowe zgodnie z rynkiem. Konfigurowalny ruch cen, mnożniki trudności i HUD z aktualną ceną. Pełna obsługa multiplayer.</pl>
+        <es>El diésel no es gratis. Los Costos de Combustible Realistas hacen que cada litro cuente: el precio del diésel cambia una vez por mes de juego, a partir del precio del mapa, con un efecto estacional, tendencias lentas y aproximadamente un gran movimiento de mercado al año. Llena el depósito cuando los precios sean bajos; planifica tus mayores trabajos de campo según el mercado. Movimiento de precios configurable, multiplicadores de dificultad y HUD de precio en vivo. Multijugador completo.</es>
+        <ea>El diésel no es gratis. Los Costos de Combustible Realistas hacen que cada litro cuente: el precio del diésel cambia una vez por mes de juego, a partir del precio del mapa, con un efecto estacional, tendencias lentas y aproximadamente un gran movimiento de mercado al año. Llena el depósito cuando los precios sean bajos; planifica tus mayores trabajos de campo según el mercado. Movimiento de precios configurable, multiplicadores de dificultad y HUD de precio en vivo. Multijugador completo.</ea>
+        <pt>O gasóleo não é gratuito. Os Custos de Combustível Realistas fazem cada litro contar: o preço do gasóleo muda uma vez por mês de jogo, a partir do preço do mapa, com um efeito sazonal, tendências lentas e cerca de um grande movimento de mercado por ano. Abasteça quando os preços estiverem baixos; planeie os seus maiores trabalhos de campo em função do mercado. Movimento de preços configurável, multiplicadores de dificuldade e HUD de preço ao vivo. Multijogador completo.</pt>
+        <br>O diesel não é gratuito. Os Custos de Combustível Realistas fazem cada litro contar: o preço do diesel muda uma vez por mês de jogo, a partir do preço do mapa, com um efeito sazonal, tendências lentas e cerca de um grande movimento de mercado por ano. Abasteça quando os preços estiverem baixos; planeje seus maiores trabalhos de campo em torno do mercado. Movimento de preços configurável, multiplicadores de dificuldade e HUD de preço ao vivo. Multijogador completo.</br>
+        <ru>Дизель не бесплатен. Реалистичные Затраты на Топливо делают каждый литр значимым: цена дизеля меняется раз в игровой месяц, начиная с цены карты, с сезонным эффектом, медленными трендами и примерно одним крупным движением рынка в год. Заправляйтесь, когда цены низкие; планируйте крупные полевые работы с учётом рынка. Настраиваемое движение цен, множители сложности и HUD с текущей ценой. Полная поддержка мультиплеера.</ru>
+        <uk>Дизель не безкоштовний. Реалістичні Витрати на Пальне роблять кожен літр значущим: ціна дизеля змінюється раз на ігровий місяць, починаючи з ціни карти, із сезонним ефектом, повільними трендами та приблизно одним великим рухом ринку на рік. Заправляйтеся, коли ціни низькі; плануйте великі польові роботи з урахуванням ринку. Налаштовуваний рух цін, множники складності та HUD з поточною ціною. Повна підтримка мультиплеєра.</uk>
+        <cz>Diesel není zdarma. Realistické Náklady na Palivo způsobují, že každý litr má cenu: cena nafty se mění jednou za herní měsíc, vychází z ceny mapy, s vlivem ročního období, pomalými trendy a zhruba jedním velkým pohybem trhu za rok. Tankujte, když jsou ceny nízké; plánujte největší polní práce podle trhu. Nastavitelný pohyb cen, násobiče obtížnosti a HUD s aktuální cenou. Plný multiplayer.</cz>
+        <hu>A dízel nem ingyenes. A Reális Üzemanyagköltségekkel minden liter számít: a dízel ára játékhónaponként egyszer változik, a térkép saját árából kiindulva, évszakhatással, lassú trendekkel és évente nagyjából egy nagy piaci mozgással. Tankoljon, amikor alacsonyak az árak; a legnagyobb földmunkákat a piachoz igazítsa. Állítható ármozgás, nehézségi szorzók és élő ár-HUD. Teljes többjátékos támogatás.</hu>
+        <ro>Motorina nu este gratuită. Costurile Realiste de Combustibil fac fiecare litru să conteze: prețul motorinei se schimbă o dată pe lună de joc, pornind de la prețul hărții, cu un efect sezonier, tendințe lente și aproximativ o mișcare mare a pieței pe an. Alimentați când prețurile sunt mici; planificați cele mai mari lucrări pe câmp în funcție de piață. Mișcarea prețurilor configurabilă, multiplicatori de dificultate și HUD cu prețul curent. Multiplayer complet.</ro>
+        <tr>Dizel ücretsiz değil. Gerçekçi Yakıt Maliyetleri her litreyi önemli kılar: dizel fiyatı her oyun ayında bir kez değişir, haritanın kendi fiyatından başlar, mevsim etkisi, yavaş eğilimler ve yılda yaklaşık bir büyük piyasa hareketi vardır. Fiyatlar düşükken yakıt alın; en büyük tarla işlerinizi piyasaya göre planlayın. Ayarlanabilir fiyat hareketi, zorluk çarpanları ve canlı fiyat HUD'u. Tam çok oyunculu destek.</tr>
+        <fi>Diesel ei ole ilmaista. Realistiset Polttoainekustannukset tekevät jokaisesta litrasta merkittävän: dieselin hinta muuttuu kerran pelikuukaudessa kartan omasta hinnasta lähtien, vuodenaikavaikutuksen, hitaiden trendien ja noin yhden suuren markkinaliikkeen vuodessa kanssa. Tankkaa, kun hinnat ovat alhaalla; suunnittele suurimmat peltotyöt markkinoiden mukaan. Säädettävä hintaliike, vaikeuskertoimet ja reaaliaikainen hinta-HUD. Täysi moninpelituki.</fi>
+        <no>Diesel er ikke gratis. Realistiske Drivstoffkostnader gjør hver liter viktig: dieselprisen endres én gang per spillmåned, med utgangspunkt i kartets egen pris, med en sesongeffekt, langsomme trender og omtrent én stor markedsbevegelse i året. Fyll tanken når prisene er lave; planlegg de største feltjobbene etter markedet. Justerbar prisbevegelse, vanskelighetsmultiplikatorer og en HUD med gjeldende pris. Full flerspillerstøtte.</no>
+        <sv>Diesel är inte gratis. Realistiska Bränslekostnader gör varje liter viktig: dieselpriset ändras en gång per spelmånad, med kartans eget pris som utgångspunkt, med en säsongseffekt, långsamma trender och ungefär en stor marknadsrörelse per år. Tanka när priserna är låga; planera de största fältarbetena efter marknaden. Inställbar prisrörelse, svårighetsmultiplikatorer och en HUD med aktuellt pris. Fullt flerspelsstöd.</sv>
+        <da>Diesel er ikke gratis. Realistiske Brændstofomkostninger gør hver liter vigtig: dieselprisen ændres én gang pr. spilmåned, med kortets egen pris som udgangspunkt, med en sæsoneffekt, langsomme tendenser og omkring én stor markedsbevægelse om året. Tank op, når priserne er lave; planlæg de største markarbejder efter markedet. Justerbar prisbevægelse, sværhedsgradsmultiplikatorer og en HUD med aktuel pris. Fuld multiplayer-support.</da>
+        <kr>디젤은 무료가 아닙니다. 현실적인 연료 비용은 모든 리터를 중요하게 만듭니다. 디젤 가격은 맵 자체 가격에서 시작하여 게임 한 달에 한 번 바뀌며, 계절 효과, 느린 추세, 그리고 1년에 약 한 번의 큰 시장 변동이 있습니다. 가격이 낮을 때 주유하고, 가장 큰 밭 작업은 시장에 맞춰 계획하세요. 가격 변동 폭, 난이도 배수, 실시간 가격 HUD를 설정할 수 있습니다. 완전한 멀티플레이어 지원.</kr>
+        <jp>ディーゼルは無料ではありません。リアルな燃料コストはすべてのリットルを重要にします。軽油価格はマップ本来の価格を基準に、ゲーム内の1か月に1回変わり、季節の効果、ゆっくりした傾向、年に約1回の大きな市場変動があります。価格が安いときに給油し、大きな畑作業は市場に合わせて計画しましょう。価格の動き、難易度倍率、リアルタイム価格HUDを設定できます。完全マルチプレイヤー対応。</jp>
+        <ct>柴油不是免費的。真實燃料成本讓每一升都很重要：柴油價格以地圖本身的價格為基準，每個遊戲月變動一次，帶有季節效果、緩慢趨勢，以及每年約一次的大型市場波動。在價格低時加油，並依市場安排最大的田間作業。可設定價格波動、難度倍率與即時價格HUD。完整多人遊戲支援。</ct>
+        <fc>柴油不是免费的。真实燃料成本让每一升都很重要：柴油价格以地图本身的价格为基准，每个游戏月变动一次，带有季节效果、缓慢趋势，以及每年约一次的大型市场波动。在价格低时加油，并依市场安排最大的田间作业。可设置价格波动、难度倍率与实时价格HUD。完整多人游戏支持。</fc>
+        <id>Diesel tidak gratis. Biaya Bahan Bakar Realistis membuat setiap liter berarti: harga solar berubah sekali setiap bulan permainan, mulai dari harga peta itu sendiri, dengan efek musim, tren lambat, dan sekitar satu pergerakan pasar besar per tahun. Isi tangki saat harga rendah; rencanakan pekerjaan ladang terbesar Anda sesuai pasar. Pergerakan harga, pengali kesulitan, dan HUD harga langsung dapat diatur. Dukungan multiplayer penuh.</id>
+        <vi>Dầu diesel không miễn phí. Chi Phí Nhiên Liệu Thực Tế làm cho mỗi lít có giá trị: giá dầu diesel thay đổi mỗi tháng trong game một lần, bắt đầu từ giá của chính bản đồ, với hiệu ứng mùa, xu hướng chậm và khoảng một biến động thị trường lớn mỗi năm. Đổ nhiên liệu khi giá thấp; lên kế hoạch cho các công việc đồng ruộng lớn nhất theo thị trường. Có thể chỉnh mức biến động giá, hệ số độ khó và HUD giá trực tiếp. Hỗ trợ đầy đủ nhiều người chơi.</vi>
     </description>
     <iconFilename>icon.dds</iconFilename>
     <multiplayer supported="true" />
@@ -146,6 +146,34 @@
             <id>Diisi %.0fL — $%.2f</id>
             <vi>Đã đổ xăng %.0fL — $%.2f</vi>
         </text>
+        <text name="fc_notification_month">
+            <en>Diesel this month: %.2f/L (%+.0f%%)</en>
+            <de>Diesel diesen Monat: %.2f/L (%+.0f%%)</de>
+            <fr>Gazole ce mois-ci : %.2f/L (%+.0f%%)</fr>
+            <nl>Diesel deze maand: %.2f/L (%+.0f%%)</nl>
+            <it>Gasolio questo mese: %.2f/L (%+.0f%%)</it>
+            <pl>Olej napędowy w tym miesiącu: %.2f/L (%+.0f%%)</pl>
+            <es>Diésel este mes: %.2f/L (%+.0f%%)</es>
+            <ea>Diésel este mes: %.2f/L (%+.0f%%)</ea>
+            <pt>Gasóleo este mês: %.2f/L (%+.0f%%)</pt>
+            <br>Diesel este mês: %.2f/L (%+.0f%%)</br>
+            <ru>Дизель в этом месяце: %.2f/л (%+.0f%%)</ru>
+            <uk>Дизель цього місяця: %.2f/л (%+.0f%%)</uk>
+            <cz>Nafta tento měsíc: %.2f/L (%+.0f%%)</cz>
+            <hu>Dízel ebben a hónapban: %.2f/L (%+.0f%%)</hu>
+            <ro>Motorină luna aceasta: %.2f/L (%+.0f%%)</ro>
+            <tr>Bu ay dizel: %.2f/L (%+.0f%%)</tr>
+            <fi>Diesel tässä kuussa: %.2f/L (%+.0f%%)</fi>
+            <no>Diesel denne måneden: %.2f/L (%+.0f%%)</no>
+            <sv>Diesel denna månad: %.2f/L (%+.0f%%)</sv>
+            <da>Diesel denne måned: %.2f/L (%+.0f%%)</da>
+            <kr>이번 달 디젤: %.2f/L (%+.0f%%)</kr>
+            <jp>今月の軽油: %.2f/L (%+.0f%%)</jp>
+            <ct>本月柴油：%.2f/L (%+.0f%%)</ct>
+            <fc>本月柴油：%.2f/L (%+.0f%%)</fc>
+            <id>Solar bulan ini: %.2f/L (%+.0f%%)</id>
+            <vi>Dầu diesel tháng này: %.2f/L (%+.0f%%)</vi>
+        </text>
         <text name="fc_setting_enabled">
             <en>Enable Fuel Costs</en>
             <de>Kraftstoffkosten aktivieren</de>
@@ -173,34 +201,6 @@
             <fc>启用燃料成本</fc>
             <id>Aktifkan biaya bahan bakar</id>
             <vi>Bật chi phí nhiên liệu</vi>
-        </text>
-        <text name="fc_basePrice_short">
-            <en>Base Fuel Price</en>
-            <de>Base Fuel Price</de>
-            <fr>Base Fuel Price</fr>
-            <nl>Base Fuel Price</nl>
-            <it>Base Fuel Price</it>
-            <pl>Base Fuel Price</pl>
-            <es>Base Fuel Price</es>
-            <ea>Base Fuel Price</ea>
-            <pt>Base Fuel Price</pt>
-            <br>Base Fuel Price</br>
-            <ru>Base Fuel Price</ru>
-            <uk>Base Fuel Price</uk>
-            <cz>Base Fuel Price</cz>
-            <hu>Base Fuel Price</hu>
-            <ro>Base Fuel Price</ro>
-            <tr>Base Fuel Price</tr>
-            <fi>Base Fuel Price</fi>
-            <no>Base Fuel Price</no>
-            <sv>Base Fuel Price</sv>
-            <da>Base Fuel Price</da>
-            <kr>Base Fuel Price</kr>
-            <jp>Base Fuel Price</jp>
-            <ct>Base Fuel Price</ct>
-            <fc>Base Fuel Price</fc>
-            <id>Base Fuel Price</id>
-            <vi>Base Fuel Price</vi>
         </text>
         <text name="fc_difficulty_short">
             <en>Difficulty</en>
@@ -231,32 +231,32 @@
             <vi>Difficulty</vi>
         </text>
         <text name="fc_volatility_short">
-            <en>Price Volatility</en>
-            <de>Price Volatility</de>
-            <fr>Price Volatility</fr>
-            <nl>Price Volatility</nl>
-            <it>Price Volatility</it>
-            <pl>Price Volatility</pl>
-            <es>Price Volatility</es>
-            <ea>Price Volatility</ea>
-            <pt>Price Volatility</pt>
-            <br>Price Volatility</br>
-            <ru>Price Volatility</ru>
-            <uk>Price Volatility</uk>
-            <cz>Price Volatility</cz>
-            <hu>Price Volatility</hu>
-            <ro>Price Volatility</ro>
-            <tr>Price Volatility</tr>
-            <fi>Price Volatility</fi>
-            <no>Price Volatility</no>
-            <sv>Price Volatility</sv>
-            <da>Price Volatility</da>
-            <kr>Price Volatility</kr>
-            <jp>Price Volatility</jp>
-            <ct>Price Volatility</ct>
-            <fc>Price Volatility</fc>
-            <id>Price Volatility</id>
-            <vi>Price Volatility</vi>
+            <en>Price Movement</en>
+            <de>Price Movement</de>
+            <fr>Price Movement</fr>
+            <nl>Price Movement</nl>
+            <it>Price Movement</it>
+            <pl>Price Movement</pl>
+            <es>Price Movement</es>
+            <ea>Price Movement</ea>
+            <pt>Price Movement</pt>
+            <br>Price Movement</br>
+            <ru>Price Movement</ru>
+            <uk>Price Movement</uk>
+            <cz>Price Movement</cz>
+            <hu>Price Movement</hu>
+            <ro>Price Movement</ro>
+            <tr>Price Movement</tr>
+            <fi>Price Movement</fi>
+            <no>Price Movement</no>
+            <sv>Price Movement</sv>
+            <da>Price Movement</da>
+            <kr>Price Movement</kr>
+            <jp>Price Movement</jp>
+            <ct>Price Movement</ct>
+            <fc>Price Movement</fc>
+            <id>Price Movement</id>
+            <vi>Price Movement</vi>
         </text>
         <text name="fc_seasonal_short">
             <en>Seasonal Effects</en>
@@ -287,32 +287,32 @@
             <vi>Seasonal Effects</vi>
         </text>
         <text name="fc_shocks_short">
-            <en>Market Shocks</en>
-            <de>Market Shocks</de>
-            <fr>Market Shocks</fr>
-            <nl>Market Shocks</nl>
-            <it>Market Shocks</it>
-            <pl>Market Shocks</pl>
-            <es>Market Shocks</es>
-            <ea>Market Shocks</ea>
-            <pt>Market Shocks</pt>
-            <br>Market Shocks</br>
-            <ru>Market Shocks</ru>
-            <uk>Market Shocks</uk>
-            <cz>Market Shocks</cz>
-            <hu>Market Shocks</hu>
-            <ro>Market Shocks</ro>
-            <tr>Market Shocks</tr>
-            <fi>Market Shocks</fi>
-            <no>Market Shocks</no>
-            <sv>Market Shocks</sv>
-            <da>Market Shocks</da>
-            <kr>Market Shocks</kr>
-            <jp>Market Shocks</jp>
-            <ct>Market Shocks</ct>
-            <fc>Market Shocks</fc>
-            <id>Market Shocks</id>
-            <vi>Market Shocks</vi>
+            <en>Market Events</en>
+            <de>Market Events</de>
+            <fr>Market Events</fr>
+            <nl>Market Events</nl>
+            <it>Market Events</it>
+            <pl>Market Events</pl>
+            <es>Market Events</es>
+            <ea>Market Events</ea>
+            <pt>Market Events</pt>
+            <br>Market Events</br>
+            <ru>Market Events</ru>
+            <uk>Market Events</uk>
+            <cz>Market Events</cz>
+            <hu>Market Events</hu>
+            <ro>Market Events</ro>
+            <tr>Market Events</tr>
+            <fi>Market Events</fi>
+            <no>Market Events</no>
+            <sv>Market Events</sv>
+            <da>Market Events</da>
+            <kr>Market Events</kr>
+            <jp>Market Events</jp>
+            <ct>Market Events</ct>
+            <fc>Market Events</fc>
+            <id>Market Events</id>
+            <vi>Market Events</vi>
         </text>
         <text name="fc_notifications_short">
             <en>Show Notifications</en>

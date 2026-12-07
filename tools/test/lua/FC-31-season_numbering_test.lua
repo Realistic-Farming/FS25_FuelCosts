@@ -4,10 +4,14 @@
 -- environment.currentSeason uses those numbers. The mod keyed its season tables 0 to 3, so
 -- spring read summer's value and name, and winter read nothing.
 --
+-- With the monthly price model the season values are effects on the price of the month
+-- (spring +3%, summer 0%, autumn +2%, winter -5%), still keyed by the engine's numbers.
+--
 -- The test drives the real code with the engine's numbers (literal 1 to 4, not Season.*,
 -- so a wrong key cannot hide behind the same wrong name):
 --   * FuelSettingsPanel:drawFuelTab - the "Season Effect" row: name, percent and color;
---   * FuelPriceEngine:onDayChanged - the season factor, read from the edges of the clamp band.
+--   * FuelPriceEngine:computeFactor - the factor of the month with no market movement,
+--     so the factor is 1 + the season effect.
 --
 --!load: src/config/Constants.lua, src/FuelPriceEngine.lua, src/ui/FuelSettingsPanel.lua
 
@@ -15,20 +19,21 @@ FuelLogger = FuelLogger or {}
 for _, f in ipairs({ "info", "warning", "error", "debug" }) do FuelLogger[f] = FuelLogger[f] or function() end end
 RenderText = RenderText or { ALIGN_LEFT = 0, ALIGN_CENTER = 1, ALIGN_RIGHT = 2 }
 
--- name, factor, percent text, panel color: from the comments in Constants.lua and the
--- names and colors in FuelSettingsPanel.lua.
+-- name, season effect, percent text, panel color: from the comments in Constants.lua and
+-- the names and colors in FuelSettingsPanel.lua.
 local EXPECT = {
-    [1] = { name = "Spring", factor = 0.97, text = "Spring  (-3%)",  color = {0.55, 0.90, 0.45, 1.0} },
-    [2] = { name = "Summer", factor = 1.00, text = "Summer  (+0%)",  color = {0.95, 0.82, 0.25, 1.0} },
-    [3] = { name = "Autumn", factor = 1.05, text = "Autumn  (+5%)",  color = {0.90, 0.55, 0.20, 1.0} },
-    [4] = { name = "Winter", factor = 1.10, text = "Winter  (+10%)", color = {0.65, 0.80, 0.95, 1.0} },
+    [1] = { name = "Spring", effect =  0.03, text = "Spring  (+3%)", color = {0.55, 0.90, 0.45, 1.0} },
+    [2] = { name = "Summer", effect =  0.00, text = "Summer  (+0%)", color = {0.95, 0.82, 0.25, 1.0} },
+    [3] = { name = "Autumn", effect =  0.02, text = "Autumn  (+2%)", color = {0.90, 0.55, 0.20, 1.0} },
+    [4] = { name = "Winter", effect = -0.05, text = "Winter  (-5%)", color = {0.65, 0.80, 0.95, 1.0} },
 }
 
+-- Price Movement None (weight 0) and Market Events off: the factor is the season alone.
 local function settingsStub(seasonal)
     return {
-        baseFuelPrice = 1.0, seasonalEffects = seasonal, marketShocks = false, priceVolatility = 1,
+        enabled = true, seasonalEffects = seasonal, marketShocks = false, priceVolatility = 1,
         getDifficultyMultiplier = function() return 1.0 end,
-        getVolatilityRate = function() return 0.0 end,
+        getMovementWeight = function() return 0.0 end,
     }
 end
 
@@ -37,18 +42,11 @@ local function setSeason(season)
     else g_currentMission = { environment = { currentSeason = season } } end
 end
 
---- The engine's season factor: drive the price above the band, tick a day, and read
---- the ceiling (base 1.0 x factor x MAX_MULTIPLIER). Then the same from below.
+--- The engine's factor of the month for a season, with no market movement.
 local function engineFactor(season, seasonal)
     setSeason(season)
     local pe = FuelPriceEngine.new(settingsStub(seasonal))
-    pe.currentPrice = 1000
-    pe:onDayChanged(1)
-    local hi = pe.currentPrice / FuelConstants.PRICE.MAX_MULTIPLIER
-    pe.currentPrice = 0.0001
-    pe:onDayChanged(2)
-    local lo = pe.currentPrice / FuelConstants.PRICE.MIN_MULTIPLIER
-    return hi, lo
+    return pe:computeFactor(season)
 end
 
 --- The panel's "Season Effect" row: draw the fuel tab and keep the text after that label.
@@ -80,23 +78,21 @@ end
 -- ---- 1. the constants follow the engine's numbers -------------------------------------
 do
     for s, e in ipairs(EXPECT) do
-        T.near("SEASONAL[" .. s .. "] is " .. e.name .. " " .. e.factor, FuelConstants.SEASONAL[s], e.factor, 1e-9)
+        T.near("SEASONAL[" .. s .. "] is " .. e.name .. " " .. e.effect, FuelConstants.SEASONAL[s], e.effect, 1e-9)
     end
     T.eq("no season 0 in the engine, so no SEASONAL[0]", FuelConstants.SEASONAL[0], nil)
 end
 
--- ---- 2. the engine's day tick uses the factor of the season it is in ------------------
+-- ---- 2. the engine's month factor uses the effect of the season it is in --------------
 do
     for s, e in ipairs(EXPECT) do
-        local hi, lo = engineFactor(s, true)
-        T.near("engine, season " .. s .. " (" .. e.name .. "): ceiling factor " .. e.factor, hi, e.factor, 1e-6)
-        T.near("engine, season " .. s .. " (" .. e.name .. "): floor factor " .. e.factor, lo, e.factor, 1e-6)
+        T.near("engine, season " .. s .. " (" .. e.name .. "): factor " .. (1 + e.effect),
+            engineFactor(s, true), 1 + e.effect, 1e-12)
     end
-    local hi = engineFactor(4, false)
-    T.near("engine, winter with seasonal effects off: factor 1.00", hi, 1.0, 1e-6)
-    -- No environment: the fallback keeps its old meaning (autumn, 1.05).
-    hi = engineFactor(nil, true)
-    T.near("engine, no environment: falls back to autumn 1.05", hi, 1.05, 1e-6)
+    T.near("engine, winter with seasonal effects off: factor 1.00", engineFactor(4, false), 1.0, 1e-12)
+    -- No season (no environment, or a value the engine does not use): no season effect.
+    T.near("engine, no season: factor 1.00", engineFactor(nil, true), 1.0, 1e-12)
+    T.near("engine, season 0 (not an engine value): factor 1.00", engineFactor(0, true), 1.0, 1e-12)
 end
 
 -- ---- 3. the panel shows the season the game is in --------------------------------------

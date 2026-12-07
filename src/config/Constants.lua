@@ -6,40 +6,49 @@
 
 FuelConstants = {
 
-    -- Base pricing (per litre, in game currency)
+    -- Price display
     PRICE = {
-        DEFAULT_BASE        = 1.20,   -- default price per litre
-        MIN_MULTIPLIER      = 0.50,   -- floor: price never drops below 50% of base
-        MAX_MULTIPLIER      = 2.50,   -- ceiling: price never exceeds 250% of base
         PRICE_PRECISION     = 4,      -- decimal places for price display
     },
 
-    -- Daily fluctuation ranges by volatility setting
-    -- Values are max ± percentage swing per game day
-    VOLATILITY = {
-        NONE    = 0.00,
-        LOW     = 0.03,   -- ±3%  per day
-        MEDIUM  = 0.07,   -- ±7%  per day
-        HIGH    = 0.14,   -- ±14% per day
+    -- Monthly diesel price model (proposal: issue #35).
+    -- The state steps once per game month; settings only weight the parts.
+    MODEL = {
+        VERSION     = 2,            -- saved as modelVersion; older saves start fresh
+        A_TREND     = 0.45,         -- trend persistence per month
+        SIGMA       = 0.018,        -- trend noise per month (log units)
+        KAPPA       = 0.12,         -- pull back to normal per month
+        EVENT_P     = 0.20,         -- chance per month that an event starts, when the gate is open
+        EVENT_GATE  = 0.5,          -- gate: no event building, each event under half its peak
+        EVENT_MIN   = 0.15,         -- event size at the peak, fraction of the price
+        EVENT_MAX   = 0.35,
+        EVENT_UP    = 0.5,          -- share of events that go up
+        BUILD_MIN   = 2,            -- whole months to reach the peak (2, 3 or 4)
+        BUILD_MAX   = 4,
+        FADE_HALF   = 4.0,          -- months, half-life of the fade after the peak
+        EVENT_END   = 0.05,         -- an event is dropped when its shape is under this
+        CLAMP_LO    = 0.60,         -- safety bound on the price over normal
+        CLAMP_HI    = 1.80,
+        RNG_A       = 16807,        -- Park-Miller generator; exact in Lua 5.1 doubles
+        RNG_M       = 2147483647,
     },
 
-    -- Seasonal price modifiers (multiplied on top of base)
+    -- Movement weight by priceVolatility setting (None, Low, Normal, High)
+    MOVEMENT = {
+        NONE    = 0.0,
+        LOW     = 0.5,
+        NORMAL  = 1.0,
+        HIGH    = 1.25,
+    },
+
+    -- Season effect on the price of the month, as a fraction (F x (1 + effect)).
     -- Keyed by the engine's Season values, which environment.currentSeason uses:
     -- Season.SPRING=1, SUMMER=2, AUTUMN=3, WINTER=4.
     SEASONAL = {
-        [Season.SPRING] = 0.97,   -- Spring: mild demand
-        [Season.SUMMER] = 1.00,   -- Summer: baseline
-        [Season.AUTUMN] = 1.05,   -- Autumn: harvest season demand
-        [Season.WINTER] = 1.10,   -- Winter: cold weather premium
-    },
-
-    -- Market shock events (random spikes/dips)
-    SHOCK = {
-        CHANCE_PER_DAY  = 0.03,   -- 3% chance a shock begins each day
-        MIN_MAGNITUDE   = 0.15,   -- minimum ±15% shock
-        MAX_MAGNITUDE   = 0.35,   -- maximum ±35% shock
-        MIN_DURATION    = 3,      -- shortest shock in game days
-        MAX_DURATION    = 7,      -- longest shock in game days
+        [Season.SPRING] =  0.03,   -- Spring: +3%
+        [Season.SUMMER] =  0.00,   -- Summer: 0%
+        [Season.AUTUMN] =  0.02,   -- Autumn: +2%
+        [Season.WINTER] = -0.05,   -- Winter: -5%
     },
 
     -- Difficulty multipliers applied to the final price
@@ -62,9 +71,9 @@ FuelConstants = {
         PADDING             = 0.008,
         FONT_SIZE           = 0.018,
         BG_ALPHA            = 0.75,
-        -- Price status colour thresholds (fraction of base price)
-        COLOR_CHEAP         = 0.80,   -- below 80% of base → green
-        COLOR_EXPENSIVE     = 1.25,   -- above 125% of base → red
+        -- Price status colour thresholds (price over normal, F)
+        COLOR_CHEAP         = 0.80,   -- at or under 80% of normal → green
+        COLOR_EXPENSIVE     = 1.25,   -- at or over 125% of normal → red
     },
 
     -- Network

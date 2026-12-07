@@ -46,3 +46,10 @@
 - [x] Unit tests: 74 passed, 0 failed (new `FC-31-season_numbering_test.lua`, 27 checks; 5 passed, 22 failed on the unchanged source). Mutation battery: 13 of 13 killed.
 - [x] In game (FS25 1.25.1.0, single player, time run through all four seasons): development 4 passed, 20 failed; this branch 24 passed, 0 failed.
 - [~] Not proved: multiplayer. The season factor still moves only the limits of the daily price band, not the price itself (a separate finding, problem 3 of proposal #35, not changed here).
+
+## 2026-12-06: one diesel price for each game month, based on the map price (#35)
+
+- [x] The diesel price changes once at the start of each game month and holds for the full month, the same at any days per month. The normal price is the map's own DIESEL price x difficulty (1.50 on Zielonka at Realistic, not the old 1.20). A slow trend, approximately one market event a year (15 to 35%, build then fade) and the season effect (spring +3%, summer 0%, autumn +2%, winter -5%) move the price, between 0.60x and 1.80x of normal. One message at each new month. Base Fuel Price, `FuelCostsSetPrice` and the force tick are removed; Price Volatility is now Price Movement.
+- [x] Unit tests: 427 passed, 0 failed across 9 files (on the unchanged source the new tests give 47 passed, 6 failed, and 7 files stop with a Lua error). Mutation batteries: 79 of 79 mutants killed in seven batteries. Reference model and test vector in `tools/test/model`.
+- [x] In game (FS25 1.25.1.0, single player, Zielonka, automated A/B test): development 10 passed, 19 failed (14 of the 19 only because the monthly model and its message do not exist there); this branch 30 passed, 0 failed, and 6 passed, 0 failed after a reload of its save. Not run in game: the old-save start rule.
+- [~] Not proved: multiplayer (a second machine), other maps, old-style fuel pumps, the station charge on Easy and Hard, the panel and HUD on screen. The new description text in 25 languages is not checked by native speakers.

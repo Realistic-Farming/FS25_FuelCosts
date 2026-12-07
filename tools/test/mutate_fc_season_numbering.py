@@ -5,23 +5,23 @@
 13 mutants, each a plausible wrong version, and each must send FC-31-season_numbering_test.lua RED:
 
   M1  spring back on the old key 0                     season 1 reads no spring value
-  M2  winter on key 3 (the old key)                    winter reads nothing and autumn reads 1.10
+  M2  winter on key 3 (the old key)                    winter reads nothing and autumn reads -5%
   M3  spring and summer values swapped                 season 1 and 2 read the wrong factor
   M4  engine reads currentSeason - 1 (the old offset)  spring reads nothing (1.00), the others the season before
-  M5  engine fallback is the literal 2 (now summer)    no environment gives 1.00, not 1.05
-  M6  engine fallback is Season.SUMMER                 no environment gives 1.00, not 1.05
+  M5  engine reads summer for every season             spring, autumn and winter get 1.00
+  M6  winter effect with the wrong sign                winter reads +5%, not -5%
   M7  panel name of winter on key 0                    winter shows ?
   M8  panel color of winter on key 0                   winter shows white
   M9  panel percent reads season - 1                   spring shows +0%, the others the percent of the season before
   M10  panel fallback is the literal 0                 no environment shows ?
   M11  panel names of spring and summer swapped        season 1 shows Summer
-  M12  autumn on key 2 (the old key)                   summer reads 1.05 and autumn reads nothing
+  M12  autumn on key 2 (the old key)                   summer reads +2% and autumn reads nothing
   M13  panel color of summer on key 1 (the old key)    spring shows the summer color and summer shows white
 
-M1 to M3 and M12 change the season table, M4 to M6 the engine's read and its fallback,
-M7 to M11 and M13 the panel's names, colors, percent and fallback. The bar drives the
-real day tick and the real panel draw with the engine's numbers 1 to 4, so each mutant
-must turn it red.
+M1 to M3, M6 and M12 change the season table, M4 and M5 the engine's read, M7 to M11
+and M13 the panel's names, colors, percent and fallback. The bar drives the real month
+factor and the real panel draw with the engine's numbers 1 to 4, so each mutant must
+turn it red.
 
 Selection: run-tests.mjs (the whole suite). A stale .bak next to a source means an earlier run was
 killed mid-mutant; the script refuses to start until it is restored by hand.
@@ -59,29 +59,29 @@ FILES = {
 # (id, what it does, file key, [(needle, replacement, exact count), ...])
 MUTATIONS = [
     ('M1', 'spring back on the old key 0', 'CONST',
-     [('        [Season.SPRING] = 0.97,', '        [0] = 0.97,', 1)]),
+     [('        [Season.SPRING] =  0.03,', '        [0] =  0.03,', 1)]),
     ('M2', 'winter on key 3 (the old key)', 'CONST',
-     [('        [Season.WINTER] = 1.10,', '        [3] = 1.10,', 1)]),
+     [('        [Season.WINTER] = -0.05,', '        [3] = -0.05,', 1)]),
     ('M3', 'spring and summer values swapped', 'CONST',
-     [('        [Season.SPRING] = 0.97,', '        [Season.SPRING] = 1.00,', 1), ('        [Season.SUMMER] = 1.00,', '        [Season.SUMMER] = 0.97,', 1)]),
+     [('        [Season.SPRING] =  0.03,', '        [Season.SPRING] =  0.00,', 1), ('        [Season.SUMMER] =  0.00,', '        [Season.SUMMER] =  0.03,', 1)]),
     ('M4', 'engine reads currentSeason - 1 (the old offset)', 'ENG',
-     [('        seasonMod = FuelConstants.SEASONAL[season] or 1.0\n', '        seasonMod = FuelConstants.SEASONAL[season - 1] or 1.0\n', 1)]),
-    ('M5', 'engine fallback is the literal 2 (now summer)', 'ENG',
-     [('            and g_currentMission.environment.currentSeason or Season.AUTUMN\n', '            and g_currentMission.environment.currentSeason or 2\n', 1)]),
-    ('M6', 'engine fallback is Season.SUMMER', 'ENG',
-     [('            and g_currentMission.environment.currentSeason or Season.AUTUMN\n', '            and g_currentMission.environment.currentSeason or Season.SUMMER\n', 1)]),
+     [('    return FuelConstants.SEASONAL[season] or 0\n', '    return FuelConstants.SEASONAL[season - 1] or 0\n', 1)]),
+    ('M5', 'engine reads summer for every season', 'ENG',
+     [('    return FuelConstants.SEASONAL[season] or 0\n', '    return FuelConstants.SEASONAL[Season.SUMMER] or 0\n', 1)]),
+    ('M6', 'winter effect with the wrong sign', 'CONST',
+     [('        [Season.WINTER] = -0.05,', '        [Season.WINTER] =  0.05,', 1)]),
     ('M7', 'panel name of winter on key 0', 'UI',
      [('[Season.WINTER] = "Winter",', '[0] = "Winter",', 1)]),
     ('M8', 'panel color of winter on key 0', 'UI',
      [('    [Season.WINTER] = {0.65, 0.80, 0.95, 1.0},', '    [0] = {0.65, 0.80, 0.95, 1.0},', 1)]),
     ('M9', 'panel percent reads season - 1', 'UI',
-     [('    local sMod   = settings.seasonalEffects and FuelConstants.SEASONAL[season] or 1.0\n', '    local sMod   = settings.seasonalEffects and FuelConstants.SEASONAL[season - 1] or 1.0\n', 1)]),
+     [('    local sMod   = FuelPriceEngine.seasonEffect(season)\n', '    local sMod   = FuelPriceEngine.seasonEffect(season - 1)\n', 1)]),
     ('M10', 'panel fallback is the literal 0', 'UI',
      [('    local season = env and env.currentSeason or Season.SPRING\n', '    local season = env and env.currentSeason or 0\n', 1)]),
     ('M11', 'panel names of spring and summer swapped', 'UI',
      [('[Season.SPRING] = "Spring", [Season.SUMMER] = "Summer",', '[Season.SPRING] = "Summer", [Season.SUMMER] = "Spring",', 1)]),
     ('M12', 'autumn on key 2 (the old key)', 'CONST',
-     [('        [Season.AUTUMN] = 1.05,', '        [2] = 1.05,', 1)]),
+     [('        [Season.AUTUMN] =  0.02,', '        [2] =  0.02,', 1)]),
     ('M13', 'panel color of summer on key 1 (the old key)', 'UI',
      [('    [Season.SUMMER] = {0.95, 0.82, 0.25, 1.0},', '    [1] = {0.95, 0.82, 0.25, 1.0},', 1)]),
 ]

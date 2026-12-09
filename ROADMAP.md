@@ -39,3 +39,9 @@
 
 - [x] `build.sh` keeps the `.git` file out of the zip on both paths, and its Python fallback (taken when there is no `zip` command, as in Git Bash) names the zip `FS25_FuelCosts.zip` instead of after the folder, so `--deploy` copies the zip it just built rather than a missing or stale one.
 - Build tooling only, no in-game check (TESTING row 575). Found by a fleet sweep that built every mod once from development in a throwaway worktree, on Tyson's word of 2026-10-14.
+
+## 2026-12-09: shared setting changes reach every player in multiplayer (#34)
+
+- [x] In multiplayer, an admin (master user) who changes a shared Fuel Costs setting (Mod Enabled, Base Fuel Price, Difficulty, Price Volatility, Seasonal Effects, Market Shocks, Debug Mode) changes it for the whole server. The server checks that the sender is a master user and that the value is valid, applies it with its price effect, saves it, and sends the new value (and, after a Base Fuel Price or Difficulty change, the new price) to every player. A change by the host of a listen server now reaches the other players too. Before, a change stayed on the machine where it was made.
+- [x] Unit tests: 138 passed, 0 failed (new `FC-34-settings_events_test.lua`, 91 checks; 43 passed, 39 failed on the unchanged source). Mutation battery: 15 of 15 killed.
+- [~] Not proved: multiplayer on a second machine, and the in-game single player check (written, not run yet). A player who joins does not get the current shared settings yet.

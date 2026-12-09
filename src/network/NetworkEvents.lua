@@ -90,12 +90,50 @@ function FuelSettingChangeEvent:readStream(streamId, connection)
     self:run(connection)
 end
 
+-- Read a shared setting value from its network text, by its type in the schema.
+-- Returns nil for an unknown or localOnly id, for text that is not a value of
+-- that type, and for a value out of range (one that FuelSettings:validate would change).
+function FuelSettingChangeEvent.parseValue(settingId, valueStr)
+    local def = FuelSettingsSchema.byId[settingId]
+    if def == nil or def.localOnly then return nil end
+    local value
+    if def.type == "bool" then
+        if valueStr == "true" then value = true elseif valueStr == "false" then value = false end
+    else
+        value = tonumber(valueStr)
+        if value ~= nil and def.type == "int" and math.floor(value) ~= value then value = nil end
+    end
+    if value == nil then return nil end
+    local probe = FuelSettings.new()
+    probe[settingId] = value
+    probe:validate()
+    if probe[settingId] ~= value then return nil end
+    return value
+end
+
+-- Server: apply a shared setting change, with its price effect, save it and send it to all players.
 function FuelSettingChangeEvent.execute(settingId, valueStr)
-    -- TODO: validate admin, apply setting, broadcast FuelSettingSyncEvent
+    local mgr = g_FuelCostsManager
+    if mgr == nil or mgr.settingsPanel == nil then return end
+    local value = FuelSettingChangeEvent.parseValue(settingId, tostring(valueStr))
+    if value == nil then
+        FuelLogger.warning("Setting change refused: '%s' = '%s'", tostring(settingId), tostring(valueStr))
+        return
+    end
+    mgr.settingsPanel:applySharedChange(settingId, value)
 end
 
 function FuelSettingChangeEvent:run(connection)
-    if not connection:getIsServer() then return end
+    -- Only the server applies a change, and only one that a client sent. On the
+    -- server, the connection to a client returns false from getIsServer().
+    if connection:getIsServer() then return end
+    -- The same rule as the panel (FuelSettingsPanel:isAdmin): a master user.
+    local userManager = g_currentMission and g_currentMission.userManager
+    local user = userManager and userManager:getUserByConnection(connection)
+    if user == nil or not user:getIsMasterUser() then
+        FuelLogger.warning("Setting change from a player who is not an admin refused: '%s'", tostring(self.settingId))
+        return
+    end
     FuelSettingChangeEvent.execute(self.settingId, self.valueStr)
 end
 
@@ -129,7 +167,17 @@ function FuelSettingSyncEvent:readStream(streamId, connection)
 end
 
 function FuelSettingSyncEvent:run(connection)
-    -- TODO: apply received setting to local FuelSettings instance
+    -- Only a client applies the server's value; the server already holds it.
+    if g_server ~= nil then return end
+    local mgr = g_FuelCostsManager
+    if mgr == nil or mgr.settings == nil then return end
+    local value = FuelSettingChangeEvent.parseValue(self.settingId, self.valueStr)
+    if value == nil then return end
+    mgr.settings[self.settingId] = value
+    -- The server wrote the map prices back when the mod was disabled: do the same here.
+    if self.settingId == "enabled" and not value and mgr.priceEngine then
+        mgr.priceEngine:restoreOriginalPrices()
+    end
 end
 
 -- -------------------------------------------------------

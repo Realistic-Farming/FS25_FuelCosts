@@ -336,6 +336,16 @@ function FuelSettingsPanel:requestChange(id, value)
         return
     end
 
+    -- A client sends the change to the server, which applies it and sends it to all players.
+    if g_server == nil then
+        FuelSettingChangeEvent.sendToServer(id, value)
+        return
+    end
+    self:applySharedChange(id, value)
+end
+
+-- Server or single player: apply a shared setting, save it, and send it to the clients.
+function FuelSettingsPanel:applySharedChange(id, value)
     self.manager.settings[id] = value
     -- Handle price-affecting settings immediately
     if id == "enabled" then
@@ -355,6 +365,10 @@ function FuelSettingsPanel:requestChange(id, value)
         end
     end
     self.manager:save()
+    g_server:broadcastEvent(FuelSettingSyncEvent.new(id, value))
+    if id == "difficulty" or id == "baseFuelPrice" then
+        self.manager:_broadcastPrice()
+    end
 end
 
 -- ── Drawing helpers ───────────────────────────────────────

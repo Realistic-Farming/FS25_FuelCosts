@@ -40,3 +40,11 @@
 - [x] `build.sh`: keeps the `.git` file out of the zip on both paths, and its Python fallback (taken when there is no `zip` command, as in Git Bash) names the zip `FS25_FuelCosts.zip` instead of after the folder, so `--deploy` copies the zip it just built rather than a missing or stale one.
 - [x] Built from a worktree (Python fallback; this machine's Git Bash has no `zip`) before and after this change: development wrote `bf-FuelCosts.zip`, named after the folder, with 21 entries, one of them the worktree `.git` file; this branch writes `FS25_FuelCosts.zip` with 20, exactly that file removed, every other entry byte-identical (CRC), nothing added. The `zip` command path gets the same `.git` exclusion but was not run here.
 - Build tooling only, no in-game check (TESTING row 575).
+
+## 2026-12-09: settings events in multiplayer (#34)
+
+- [x] `src/ui/FuelSettingsPanel.lua`: `requestChange` sends a shared setting to the server with `FuelSettingChangeEvent.sendToServer` on a client. On the server and in single player it calls the new `applySharedChange`, which holds the old apply code and then broadcasts `FuelSettingSyncEvent` (and the price after a Base Fuel Price or Difficulty change).
+- [x] `src/network/NetworkEvents.lua`: `FuelSettingChangeEvent:run` runs only for an event from a client (the check was the wrong way round) and refuses a sender who is not a master user. `parseValue` reads the value by its schema type and refuses unknown and localOnly ids, bad text and values out of the `FuelSettings:validate` range. `execute` applies the change through `applySharedChange`. `FuelSettingSyncEvent:run` writes the value on a client and restores the map prices when the mod is disabled.
+- [x] Tests: `tools/test/lua/FC-34-settings_events_test.lua` (91 checks), `tools/test/lua/fc_net_env.lua` (network test fixture), `tools/test/mutate_fc_34_settings_events.py` (15 mutants, all killed). Suite 138 passed, 0 failed.
+- [~] Multiplayer on a second machine (owed). In game, single player: written, not run yet.
+- [ ] A joining player does not get the current shared settings (needs the join hook of #33). "Reset all" and SettingsHub changes still change only the local copy.

@@ -39,3 +39,9 @@
 
 - [x] `build.sh` keeps the `.git` file out of the zip on both paths, and its Python fallback (taken when there is no `zip` command, as in Git Bash) names the zip `FS25_FuelCosts.zip` instead of after the folder, so `--deploy` copies the zip it just built rather than a missing or stale one.
 - Build tooling only, no in-game check (TESTING row 575). Found by a fleet sweep that built every mod once from development in a throwaway worktree, on Tyson's word of 2026-10-14.
+
+## 2026-12-09: a player who joins gets the fuel price without NetworkSync (#33)
+
+- [x] On a server without NetworkSync, a player who joins now gets the server's fuel price (and the market shock state) at once. Before, the player kept the client's own start price until the next game day: the client asked once, early in its load, and the server dropped the question.
+- [x] Unit tests: 71 passed, 0 failed (new `FC-33-join_price_test.lua`, 24 checks, with a listen server and a re-sourced `main.lua`; 6 passed, 18 failed on the unchanged source). Mutation battery: 12 of 12 killed.
+- [~] Not proved: a real join on a second machine (multiplayer), and the in-game single player check of the join hook (written, not run yet).

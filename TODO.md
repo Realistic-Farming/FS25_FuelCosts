@@ -40,3 +40,11 @@
 - [x] `build.sh`: keeps the `.git` file out of the zip on both paths, and its Python fallback (taken when there is no `zip` command, as in Git Bash) names the zip `FS25_FuelCosts.zip` instead of after the folder, so `--deploy` copies the zip it just built rather than a missing or stale one.
 - [x] Built from a worktree (Python fallback; this machine's Git Bash has no `zip`) before and after this change: development wrote `bf-FuelCosts.zip`, named after the folder, with 21 entries, one of them the worktree `.git` file; this branch writes `FS25_FuelCosts.zip` with 20, exactly that file removed, every other entry byte-identical (CRC), nothing added. The `zip` command path gets the same `.git` exclusion but was not run here.
 - Build tooling only, no in-game check (TESTING row 575).
+
+## 2026-12-09: join price without NetworkSync (#33)
+
+- [x] `src/main.lua`: the server sends the price to a joining player from `FSBaseMission.sendInitialClientState` (installed once per game session), only when NetworkSync is not active. The client no longer sends `FuelRequestSyncEvent` from `loadMission00Finished`.
+- [x] `src/network/NetworkEvents.lua`: `FuelPriceSyncEvent.sendToConnection(connection)` sends the current price to one connection. `FuelRequestSyncEvent:run` answers only on the server (`if connection:getIsServer() then return end`, the check was the wrong way round) and uses the same function.
+- [x] Tests: `tools/test/lua/FC-33-join_price_test.lua` (24 checks; it loads `main.lua` twice, as a live re-source does), `tools/test/lua/fc_net_env.lua` (network test fixture), `tools/test/mutate_fc_33_join_price.py` (12 mutants, all killed). Suite 71 passed, 0 failed.
+- [~] Multiplayer join on a second machine (owed). In game, single player: the join hook check is written, not run yet.
+- [ ] A joining player does not get the shared settings (the area of #34).

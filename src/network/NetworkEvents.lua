@@ -5,7 +5,7 @@
 --   FuelPriceSyncEvent      Server → Clients   broadcast price on day change
 --   FuelSettingSyncEvent    Server → Clients   broadcast setting changes
 --   FuelSettingChangeEvent  Client → Server    request a setting change (admin validated)
---   FuelRequestSyncEvent    Client → Server    request full state on join
+--   FuelRequestSyncEvent    Client → Server    request the price (the server also sends it on join)
 -- =========================================================
 
 -- -------------------------------------------------------
@@ -48,6 +48,17 @@ function FuelPriceSyncEvent:run(connection)
         pe.shockDaysLeft = self.shockDaysLeft
         pe:applyToFillTypes()
         FuelLogger.debug("Price sync received: $%.4f/L", self.currentPrice)
+    end
+end
+
+-- Server: send the current price to one client. Used when a player joins
+-- (main.lua, FSBaseMission.sendInitialClientState) and to answer FuelRequestSyncEvent.
+function FuelPriceSyncEvent.sendToConnection(connection)
+    if g_FuelCostsManager and g_FuelCostsManager.priceEngine then
+        local pe = g_FuelCostsManager.priceEngine
+        connection:sendEvent(
+            FuelPriceSyncEvent.new(pe.currentPrice, pe.shockActive, pe.shockDaysLeft)
+        )
     end
 end
 
@@ -154,14 +165,11 @@ function FuelRequestSyncEvent:readStream(streamId, connection)
 end
 
 function FuelRequestSyncEvent:run(connection)
-    if not connection:getIsServer() then return end
+    -- Only the server answers. On the server, the connection to a client
+    -- returns false from getIsServer().
+    if connection:getIsServer() then return end
     -- Server responds to joining client with full price snapshot
-    if g_FuelCostsManager and g_FuelCostsManager.priceEngine then
-        local pe = g_FuelCostsManager.priceEngine
-        connection:sendEvent(
-            FuelPriceSyncEvent.new(pe.currentPrice, pe.shockActive, pe.shockDaysLeft)
-        )
-    end
+    FuelPriceSyncEvent.sendToConnection(connection)
 end
 
 -- -------------------------------------------------------

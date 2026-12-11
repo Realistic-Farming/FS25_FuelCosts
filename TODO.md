@@ -12,12 +12,12 @@
 - [x] 2026-07-26 bug sweep: FuelCosts bugs fixed and merged to main. FC-001 (compounding multiplier on rolling price) and FC-006 (MP sync applying multiplier to rolling instead of base) fixed. Applied multiplier to `effectiveBase` in clamp range. All closed.
 
 ## Features / enhancements
-- [ ] None scheduled. The daily price update works as designed.
+- [ ] None scheduled. The monthly price model (#35) works as designed. Advance warnings of market events need their own proposal.
 
 ## Cross-mod integration
 - [x] All four bedrock bridges LIVE (delegate-when-present; own FS25_FuelCosts.xml + sync events kept as the standalone fallback). Commits 3a9ef4b + 03d22e8:
-  - StateLedger `FuelCosts_Price` (currentPrice / lastDay / shock state; force-parseFile, overrides the XML price when present).
-  - NetworkSync full daily price SNAPSHOT (id `FS25_FuelCosts`, channel `FuelCosts_Sync`; mirrors FuelPriceSyncEvent, delegates _broadcastPrice + client join). No addMoney (price oracle).
+  - StateLedger `FuelCosts_Price` (schema 2 since #35: the monthly model state; force-parseFile, overrides the XML state when present; a schema-1 block loads as an old save).
+  - NetworkSync price SNAPSHOT (id `FS25_FuelCosts`, channel `FuelCosts_Sync`; since #35 the 4 values price, F, last month's price and month counter; mirrors FuelPriceSyncEvent, delegates _broadcastPrice + client join). No addMoney (price oracle).
   - MasterHUD `FuelCosts_HUD` (price HUD + settings panel; own draw stands down).
   - SettingsHub `FuelCosts` (bare name, selfPersisted, schema-walked). Owed: two-machine MP test.
 - [x] Price-read API for consumers: getDisplayPrice(), getTrend(), getPriceStatus() (read-only, pcall + handle gate).
@@ -48,3 +48,19 @@
 - [x] Tests: `tools/test/lua/FC-34-settings_events_test.lua` (91 checks), `tools/test/lua/fc_net_env.lua` (network test fixture), `tools/test/mutate_fc_34_settings_events.py` (15 mutants, all killed). Suite 138 passed, 0 failed.
 - [~] Multiplayer on a second machine (owed). In game, single player: written, not run yet.
 - [ ] A joining player does not get the current shared settings (needs the join hook of #33). "Reset all" and SettingsHub changes still change only the local copy.
+
+## 2026-12-05: season values follow the game's season numbers (#31)
+
+- [x] `src/config/Constants.lua`, `src/ui/FuelSettingsPanel.lua`: `SEASONAL`, `SEASON_NAMES` and `SEASON_COLORS` keyed by `Season.SPRING` to `Season.WINTER` (1 to 4), not 0 to 3. `src/FuelPriceEngine.lua` fallback `Season.AUTUMN` and panel fallback `Season.SPRING` keep the values the old `2` and `0` gave.
+- [x] Tests: `tools/test/lua/FC-31-season_numbering_test.lua` (27 checks), `tools/test/mutate_fc_season_numbering.py` (13 mutants, all killed). Suite 74 passed, 0 failed.
+- [x] In game, single player, all four seasons: development 4 passed, 20 failed; this branch 24 passed, 0 failed.
+- [~] Multiplayer not tested.
+- [ ] The season factor moves only the price band limits, not the price (separate finding, problem 3 of proposal #35).
+
+## 2026-12-06: one diesel price for each game month, based on the map price (#35)
+
+- [x] `src/FuelPriceEngine.lua`: the monthly model (own Park-Miller generator, 6 draws for each month step, month rule from `currentPeriod` and `currentMonotonicDay`, `computeFactor`, save and load of the state). `src/FuelCostsManager.lua`: calendar poll on the server (also while disabled), `onPriceSettingChanged`, `onPriceSync`, the monthly message, the old-save start rule. Sync of 4 values (`FuelPriceSyncEvent`, NetworkSync bridge); StateLedger schema 2; `SEASONAL` keyed by `Season.*` with the season effects.
+- [x] Tests: six `FC-price-model-*_test.lua` files, `fc_model_env.lua`, `tools/test/model` (reference model, test vector, the 18 checks), six mutation batteries; the #31 test and battery follow the new season values. 427 passed, 0 failed across 9 files (on the unchanged source the new tests give 47 passed, 6 failed, and 7 files stop with a Lua error); 79 of 79 mutants killed in seven batteries.
+- [~] Multiplayer (owed): a join, a client display, an admin change on a dedicated server.
+- [ ] A join without NetworkSync gets no price until the next month (#33). A non-host admin's setting change does not reach the server (#34).
+- [ ] The new `modDesc.xml` description and the message text in 25 languages: a native-speaker check.

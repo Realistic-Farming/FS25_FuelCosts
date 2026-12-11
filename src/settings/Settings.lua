@@ -18,10 +18,8 @@ function FuelSettings.new()
 end
 
 function FuelSettings:validate()
-    local C = FuelConstants
-    self.baseFuelPrice  = math.max(0.10, math.min(10.0, self.baseFuelPrice or C.PRICE.DEFAULT_BASE))
     self.difficulty     = math.max(1, math.min(3, self.difficulty or 2))
-    self.priceVolatility = math.max(1, math.min(4, self.priceVolatility or 2))
+    self.priceVolatility = math.max(1, math.min(4, self.priceVolatility or 3))
     self.hudPosition    = math.max(1, math.min(4, self.hudPosition or 1))
 end
 
@@ -30,7 +28,8 @@ function FuelSettings:getDifficultyMultiplier()
     return FuelConstants.DIFFICULTY[key] or 1.0
 end
 
-function FuelSettings:getVolatilityRate()
-    local key = FuelSettingsSchema.VOLATILITY_MAP[self.priceVolatility] or "MEDIUM"
-    return FuelConstants.VOLATILITY[key] or 0.07
+-- Movement weight w of the price model: None 0, Low 0.5, Normal 1.0, High 1.25.
+function FuelSettings:getMovementWeight()
+    local key = FuelSettingsSchema.VOLATILITY_MAP[self.priceVolatility] or "NORMAL"
+    return FuelConstants.MOVEMENT[key] or 1.0
 end

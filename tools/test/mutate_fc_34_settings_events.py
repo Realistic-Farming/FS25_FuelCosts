@@ -15,10 +15,12 @@
   M9  bool text read the wrong way                           false arrives as true
   M10  value event applied on the server too                 a listen host applies its own echo
   M11  value event writes the raw text                       the client holds "3", not 3
-  M12  client does not restore map prices on disable         client DIESEL keeps the mod price
+  (M12, the client's own restore of the map prices on disable, is retired: with the monthly price
+   model the server's price event carries the map price while the mod is off, so the client
+   restore is redundant and its mutant is equivalent.)
   M13  server does not send the value                        the other players keep the old value
-  M14  server does not send the price after a price setting  clients keep the old price
-  M15  server sends the price after every setting            an extra price event for a bool
+  M14  server does not reprice or send the price after a setting  clients keep the old price
+  M15  server sends the price twice                          two price events for one change
 
 run-tests.mjs runs every test file (it takes no selection), so the bar is read from the
 whole-suite output. M1 and M11 to M13 change the panel; the others change the two
@@ -80,14 +82,12 @@ MUTATIONS = [
      [("    -- Only a client applies the server's value; the server already holds it.\n    if g_server ~= nil then return end\n", "    -- Only a client applies the server's value; the server already holds it.\n", 1)]),
     ('M11', 'value event writes the raw text', 'NET',
      [('    mgr.settings[self.settingId] = value\n', '    mgr.settings[self.settingId] = self.valueStr\n', 1)]),
-    ('M12', 'client does not restore map prices on disable', 'NET',
-     [('    if self.settingId == "enabled" and not value and mgr.priceEngine then\n        mgr.priceEngine:restoreOriginalPrices()\n', '    if self.settingId == "enabled" and not value and mgr.priceEngine then\n        local _ = mgr.priceEngine\n', 1)]),
     ('M13', 'server does not send the value', 'PANEL',
      [('    g_server:broadcastEvent(FuelSettingSyncEvent.new(id, value))\n', '', 1)]),
-    ('M14', 'server does not send the price after a price setting', 'PANEL',
-     [('    if id == "difficulty" or id == "baseFuelPrice" then\n        self.manager:_broadcastPrice()\n    end\n', '', 1)]),
-    ('M15', 'server sends the price after every setting', 'PANEL',
-     [('    if id == "difficulty" or id == "baseFuelPrice" then\n        self.manager:_broadcastPrice()\n    end\n', '    self.manager:_broadcastPrice()\n', 1)]),
+    ('M14', 'server does not reprice or send the price after a setting', 'PANEL',
+     [('    if self.manager.onPriceSettingChanged then\n        self.manager:onPriceSettingChanged()\n    end\n', '', 1)]),
+    ('M15', 'server sends the price twice', 'PANEL',
+     [('    g_server:broadcastEvent(FuelSettingSyncEvent.new(id, value))\n', '    g_server:broadcastEvent(FuelSettingSyncEvent.new(id, value))\n    self.manager:_broadcastPrice()\n', 1)]),
 ]
 
 

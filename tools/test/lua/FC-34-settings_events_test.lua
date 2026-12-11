@@ -74,9 +74,11 @@ local function deliverBroadcasts()
     for _, e in ipairs(list) do FcNet.deliver(e, toServer) end
 end
 
--- Both peers start on the same price (Realistic, 1.20).
-asServer(); serverMgr.priceEngine:applyToFillTypes()
-asClient(); clientMgr.priceEngine:applyToFillTypes()
+-- Both peers start on the same price: the server computes it (the monthly price model,
+-- Realistic: the map price 1.00 x F), the client takes what the server sends.
+asServer(); serverMgr.priceEngine:recompute(nil); serverMgr.priceEngine:applyToFillTypes()
+local P0 = serverMgr.priceEngine.currentPrice
+asClient(); clientMgr:onPriceSync(P0, serverMgr.priceEngine.factor, P0, 0)
 
 -- ---------------------------------------------------------------------------
 -- GROUP A: a master user on a client changes Difficulty to Hardcore
@@ -88,14 +90,14 @@ T.eq("FC34 A1 the client sends one change event to the server", #changes, 1)
 T.eq("FC34 A2 for the difficulty", changes[1] and changes[1].settingId, "difficulty")
 T.eq("FC34 A3 the client does not apply it on its own", clientMgr.settings.difficulty, 2)
 T.eq("FC34 A4 the client does not save a shared change", clientMgr.saves, 0)
-T.near("FC34 A5 the client price does not move on its own", clientMgr.priceEngine.currentPrice, 1.20, 1e-9)
+T.near("FC34 A5 the client price does not move on its own", clientMgr.priceEngine.currentPrice, P0, 1e-9)
 
 asServer()
 local fromAdmin = FcNet.connection(false, user(true))
 if changes[1] ~= nil then FcNet.deliver(changes[1], fromAdmin) end
 T.eq("FC34 A6 the server applies the admin's change", serverMgr.settings.difficulty, 3)
-T.near("FC34 A7 the server price follows (1.20 x 1.5)", serverMgr.priceEngine.currentPrice, 1.80, 1e-9)
-T.near("FC34 A8 the server DIESEL charge follows", serverMgr.fillTypes.types.DIESEL.pricePerLiter, 1.80, 1e-9)
+T.near("FC34 A7 the server price follows (Realistic 1.0 to Hardcore 1.5, F unchanged)", serverMgr.priceEngine.currentPrice, P0 * 1.5, 1e-9)
+T.near("FC34 A8 the server DIESEL charge follows", serverMgr.fillTypes.types.DIESEL.pricePerLiter, P0 * 1.5, 1e-9)
 T.eq("FC34 A9 the server saves once", serverMgr.saves, 1)
 local syncs = sentOf(srv.broadcasts, "FuelSettingSyncEvent")
 local prices = sentOf(srv.broadcasts, "FuelPriceSyncEvent")
@@ -105,29 +107,31 @@ T.eq("FC34 A12 the admin's change sends nothing back to the admin alone", #fromA
 
 deliverBroadcasts()
 T.eq("FC34 A13 the client takes the server's value", clientMgr.settings.difficulty, 3)
-T.near("FC34 A14 the client takes the server's price", clientMgr.priceEngine.currentPrice, 1.80, 1e-6)
-T.near("FC34 A15 the client DIESEL shows it", clientMgr.fillTypes.types.DIESEL.pricePerLiter, 1.80, 1e-6)
+T.near("FC34 A14 the client takes the server's price", clientMgr.priceEngine.currentPrice, P0 * 1.5, 1e-6)
+T.near("FC34 A15 the client DIESEL shows it", clientMgr.fillTypes.types.DIESEL.pricePerLiter, P0 * 1.5, 1e-6)
 T.eq("FC34 A16 the client still has not saved", clientMgr.saves, 0)
 
--- Base Fuel Price, a float, over the wire.
+-- Price Volatility, a second integer setting, over the wire. (Base Fuel Price, the float
+-- that this row used to send, no longer exists: the monthly price model removed it.)
 toServer.sent = {}
-clientMgr.settingsPanel:requestChange("baseFuelPrice", 1.5)
+clientMgr.settingsPanel:requestChange("priceVolatility", 1)
 asServer()
 if toServer.sent[1] ~= nil then FcNet.deliver(toServer.sent[1], fromAdmin) end
-T.near("FC34 A17 the server applies a float value", serverMgr.settings.baseFuelPrice, 1.5, 1e-9)
-T.near("FC34 A18 server price 1.5 x 1.5", serverMgr.priceEngine.currentPrice, 2.25, 1e-9)
+T.eq("FC34 A17 the server applies a second integer value", serverMgr.settings.priceVolatility, 1)
+T.near("FC34 A18 the server price is the map price x difficulty x F, with the F of the new weight", serverMgr.priceEngine.currentPrice, 1.0 * 1.5 * serverMgr.priceEngine.factor, 1e-9)
 deliverBroadcasts()
-T.near("FC34 A19 the client takes the float value", clientMgr.settings.baseFuelPrice, 1.5, 1e-9)
-T.near("FC34 A20 and the price", clientMgr.priceEngine.currentPrice, 2.25, 1e-6)
+T.eq("FC34 A19 the client takes the integer value", clientMgr.settings.priceVolatility, 1)
+T.near("FC34 A20 and the server's price", clientMgr.priceEngine.currentPrice, serverMgr.priceEngine.currentPrice, 1e-6)
 
--- A bool that does not move the price: value only, no price event.
+-- A bool: one value event. With the monthly price model every shared change goes through
+-- FuelCostsManager:onPriceSettingChanged, which sends the price once (market shocks weight F).
 toServer.sent = {}
 clientMgr.settingsPanel:requestChange("marketShocks", false)
 asServer()
 if toServer.sent[1] ~= nil then FcNet.deliver(toServer.sent[1], fromAdmin) end
 T.eq("FC34 A21 the server applies a bool value", serverMgr.settings.marketShocks, false)
 T.eq("FC34 A22 one value event", #sentOf(srv.broadcasts, "FuelSettingSyncEvent"), 1)
-T.eq("FC34 A23 no price event for a setting that does not move the price", #sentOf(srv.broadcasts, "FuelPriceSyncEvent"), 0)
+T.eq("FC34 A23 one price event for a shared change, never two", #sentOf(srv.broadcasts, "FuelPriceSyncEvent"), 1)
 deliverBroadcasts()
 T.eq("FC34 A24 the client takes the bool value", clientMgr.settings.marketShocks, false)
 
@@ -180,10 +184,10 @@ deliverBroadcasts()
 T.eq("FC34 C4 the client takes the host's value", clientMgr.settings.seasonalEffects, false)
 asServer()
 serverMgr.settingsPanel:requestChange("difficulty", 1)
-T.near("FC34 C5 the host price reprices at once (1.5 x 0.6)", serverMgr.priceEngine.currentPrice, 0.90, 1e-9)
+T.near("FC34 C5 the host price reprices at once (Simple 0.6 x F)", serverMgr.priceEngine.currentPrice, 0.60 * serverMgr.priceEngine.factor, 1e-9)
 T.eq("FC34 C6 and is sent", #sentOf(srv.broadcasts, "FuelPriceSyncEvent"), 1)
 deliverBroadcasts()
-T.near("FC34 C7 the client follows the host's price", clientMgr.priceEngine.currentPrice, 0.90, 1e-6)
+T.near("FC34 C7 the client follows the host's price", clientMgr.priceEngine.currentPrice, serverMgr.priceEngine.currentPrice, 1e-6)
 
 -- ---------------------------------------------------------------------------
 -- GROUP D: the mod is disabled: every player gets the map prices back

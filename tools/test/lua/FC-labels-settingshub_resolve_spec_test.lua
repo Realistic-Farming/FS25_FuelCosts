@@ -56,7 +56,7 @@ do
             labels.enabled, GERMAN_ENABLED)
         T.ok("and it is not the hardcoded English", labels.enabled ~= "Fuel Costs Enabled")
         T.eq("a setting with no l10n at all falls to the English table, never the raw uiId",
-            labels.baseFuelPrice, "Base Fuel Price")
+            labels.priceVolatility, "Price Movement")
         T.eq("and the last one too", labels.debugMode, "Debug Mode")
         T.eq("every schema entry reached the hub", #payload.adminSettings,
             #FuelSettingsSchema.definitions)

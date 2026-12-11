@@ -101,7 +101,7 @@ local C = {
 local SETTINGS_SECTIONS = {
     {
         header = "Simulation",
-        items  = { "enabled", "baseFuelPrice", "difficulty", "priceVolatility", "seasonalEffects", "marketShocks" },
+        items  = { "enabled", "difficulty", "priceVolatility", "seasonalEffects", "marketShocks" },
     },
     {
         header = "Display",
@@ -115,42 +115,44 @@ local SETTINGS_SECTIONS = {
 
 local MULTI_OPTS = {
     difficulty      = {"Simple", "Realistic", "Hardcore"},
-    priceVolatility = {"None", "Low", "Medium", "High"},
+    priceVolatility = {"None", "Low", "Normal", "High"},
     hudPosition     = {"Suite Home", "Top Right", "Bot Left", "Bot Right"},
 }
 
 local SETTING_LABELS = {
     enabled          = "Mod Enabled",
-    baseFuelPrice    = "Base Fuel Price",
     difficulty       = "Difficulty",
-    priceVolatility  = "Price Volatility",
+    priceVolatility  = "Price Movement",
     seasonalEffects  = "Seasonal Effects",
-    marketShocks     = "Market Shocks",
+    marketShocks     = "Market Events",
     hudEnabled       = "Show HUD",
     hudPosition      = "HUD Position",
-    showNotifications = "Fill Notifications",
+    showNotifications = "Show Notifications",
     debugMode        = "Debug Mode",
 }
 
 local SETTING_DESCS = {
     enabled          = "Master on/off for fuel cost simulation",
-    baseFuelPrice    = "Base price per litre in game currency (step 0.10)",
-    difficulty       = "Price multiplier (Simple=0.6x, Realistic=1x, Hardcore=1.5x)",
-    priceVolatility  = "Daily swing range for market fluctuation",
-    seasonalEffects  = "Seasonal price curve (winter costs more)",
-    marketShocks     = "Random supply shock events",
+    difficulty       = "Normal price = map price x (Simple 0.6, Realistic 1, Hardcore 1.5)",
+    priceVolatility  = "Size of monthly price moves",
+    seasonalEffects  = "Spring +3%, summer 0, autumn +2%, winter -5%",
+    marketShocks     = "Big market moves, about one a year",
     hudEnabled       = "Show fuel price overlay on screen",
     hudPosition      = "Screen corner for the price HUD",
-    showNotifications = "Show fill cost popup when fuelling",
+    showNotifications = "Fill cost popup and the monthly price message",
     debugMode        = "Extra log output for troubleshooting",
 }
 
-local SEASON_NAMES  = { [0] = "Spring", [1] = "Summer", [2] = "Autumn", [3] = "Winter" }
+-- Keyed by the engine's Season values, as FuelConstants.SEASONAL is.
+local SEASON_NAMES  = {
+    [Season.SPRING] = "Spring", [Season.SUMMER] = "Summer",
+    [Season.AUTUMN] = "Autumn", [Season.WINTER] = "Winter",
+}
 local SEASON_COLORS = {
-    [0] = {0.55, 0.90, 0.45, 1.0},
-    [1] = {0.95, 0.82, 0.25, 1.0},
-    [2] = {0.90, 0.55, 0.20, 1.0},
-    [3] = {0.65, 0.80, 0.95, 1.0},
+    [Season.SPRING] = {0.55, 0.90, 0.45, 1.0},
+    [Season.SUMMER] = {0.95, 0.82, 0.25, 1.0},
+    [Season.AUTUMN] = {0.90, 0.55, 0.20, 1.0},
+    [Season.WINTER] = {0.65, 0.80, 0.95, 1.0},
 }
 
 -- ── Constructor ───────────────────────────────────────────
@@ -336,25 +338,25 @@ function FuelSettingsPanel:requestChange(id, value)
         return
     end
 
+    -- A client sends the change to the server, which applies it and sends it to all players.
+    if g_server == nil then
+        FuelSettingChangeEvent.sendToServer(id, value)
+        return
+    end
+    self:applySharedChange(id, value)
+end
+
+-- Server or single player: apply a shared setting, save it, and send it to the clients.
+function FuelSettingsPanel:applySharedChange(id, value)
     self.manager.settings[id] = value
-    -- Handle price-affecting settings immediately
-    if id == "enabled" then
-        if not value and self.manager.priceEngine then
-            self.manager.priceEngine:restoreOriginalPrices()
-        end
-    elseif id == "difficulty" or id == "baseFuelPrice" then
-        if self.manager.priceEngine then
-            local pe = self.manager.priceEngine
-            local base = self.manager.settings.baseFuelPrice
-            local diffMult = self.manager.settings:getDifficultyMultiplier()
-            local effectiveBase = base * diffMult
-            local C = FuelConstants.PRICE
-            pe.currentPrice = math.max(effectiveBase * C.MIN_MULTIPLIER,
-                                       math.min(effectiveBase * C.MAX_MULTIPLIER, effectiveBase))
-            pe:applyToFillTypes()
-        end
+    -- On the server (single player, host) price settings reprice at once (no draw, no
+    -- state change), and the manager writes the map prices back when the mod is
+    -- disabled; onPriceSettingChanged also sends the price to the clients, once.
+    if self.manager.onPriceSettingChanged then
+        self.manager:onPriceSettingChanged()
     end
     self.manager:save()
+    g_server:broadcastEvent(FuelSettingSyncEvent.new(id, value))
 end
 
 -- ── Drawing helpers ───────────────────────────────────────
@@ -537,8 +539,11 @@ function FuelSettingsPanel:drawFuelTab()
 
     local price    = pe:getDisplayPrice()
     local status   = pe:getPriceStatus()
-    local base     = settings.baseFuelPrice * settings:getDifficultyMultiplier()
-    local pctChg   = base > 0 and ((price - base) / base * 100) or 0
+    -- this month against normal, in the 0.1 steps shown: the size rounds half away from
+    -- zero the same way up and down, and a size of 0 keeps its + sign (no "-0.0%")
+    local shownF   = pe:getShownFactor()
+    local pctChg   = math.floor(math.abs(shownF - 1.0) * 1000 + 0.5 + 1e-9) / 10
+    if shownF < 1.0 and pctChg > 0 then pctChg = -pctChg end
     local priceCol = status == "cheap" and C.cheap or (status == "expensive" and C.expensive or C.normal)
 
     local topY     = CY_TOP
@@ -572,7 +577,7 @@ function FuelSettingsPanel:drawFuelTab()
 
         -- Change % (right side)
         local chgSign = pctChg >= 0 and "+" or ""
-        local chgText = string.format("%s%.1f%% vs base", chgSign, pctChg)
+        local chgText = string.format("%s%.1f%% vs normal", chgSign, pctChg)
         local chgCol  = pctChg > 0 and C.expensive or (pctChg < 0 and C.cheap or C.dim)
         self:drawText(CX + CW - 0.010, cardY + cardH * 0.40, TS_SMALL,
             chgText, chgCol, RenderText.ALIGN_RIGHT, true)
@@ -596,9 +601,9 @@ function FuelSettingsPanel:drawFuelTab()
         return true
     end
 
-    -- Base price
-    infoRow("Base Price",
-        string.format("$%.4f / L", settings.baseFuelPrice),
+    -- This month against normal (F). Normal = the map's diesel price x difficulty.
+    infoRow("This month against normal",
+        string.format("%.0f%%", pe:getShownFactor() * 100),
         C.hint)
 
     -- Difficulty multiplier
@@ -608,52 +613,20 @@ function FuelSettingsPanel:drawFuelTab()
         string.format("%s  (%.0f%%)", diffNames[settings.difficulty] or "?", diffMult * 100),
         C.amber)
 
-    -- Shock status
-    local shockText, shockCol
-    if pe.shockActive then
-        local dir = pe.shockMagnitude >= 0 and "SURGE" or "SLUMP"
-        shockText = string.format("ACTIVE — %s %+.0f%%  (%d days left)",
-            dir, pe.shockMagnitude * 100, pe.shockDaysLeft)
-        shockCol = pe.shockMagnitude >= 0 and C.expensive or C.cheap
-    else
-        shockText = "Inactive"
-        shockCol  = C.dim
-    end
-    infoRow("Market Shock", shockText, shockCol)
-
-    -- Season
+    -- Season (the season effect is part of F above)
     local env    = g_currentMission and g_currentMission.environment
-    local season = env and env.currentSeason or 0
+    local season = env and env.currentSeason or Season.SPRING
     local sName  = SEASON_NAMES[season] or "?"
     local sCol   = SEASON_COLORS[season] or C.white
-    local sMod   = settings.seasonalEffects and FuelConstants.SEASONAL[season] or 1.0
-    local sText  = string.format("%s  (%+.0f%%)", sName, (sMod - 1.0) * 100)
+    local sMod   = FuelPriceEngine.seasonEffect(season)
+    local sText  = string.format("%s  (%+.0f%%)", sName, sMod * 100)
     infoRow("Season Effect", settings.seasonalEffects and sText or "Disabled", sCol)
 
-    -- Volatility
-    local volNames = {"None", "Low", "Medium", "High"}
-    infoRow("Volatility",
+    -- Price movement
+    local volNames = MULTI_OPTS.priceVolatility
+    infoRow("Price Movement",
         volNames[settings.priceVolatility] or "?",
         C.amber)
-
-    -- Admin action: Force price tick
-    if self:isAdmin() and g_server ~= nil then
-        curY = curY - 0.010
-        local btnW = 0.160
-        local btnH = 0.030
-        local btnX = CX + CW - btnW
-        local btnY = curY - btnH
-        if btnY >= CY_BOT then
-            local hover = self:hitTest(btnX, btnY, btnW, btnH, self.mouseX, self.mouseY)
-            self:drawRect(btnX, btnY, btnW, btnH,
-                hover and {0.15, 0.35, 0.20, 0.95} or {0.08, 0.18, 0.10, 0.85})
-            self:drawRect(btnX, btnY, 0.002, btnH, C.amber)
-            self:drawText(btnX + btnW * 0.5, btnY + btnH * 0.22, TS_TINY,
-                ">  Force Day Tick", hover and C.white or C.dim,
-                RenderText.ALIGN_CENTER, false)
-            self:registerClick("force_tick", btnX, btnY, btnW, btnH)
-        end
-    end
 end
 
 -- ── Settings tab ──────────────────────────────────────────
@@ -740,8 +713,6 @@ function FuelSettingsPanel:drawSettingRow(x, y, w, settingId, rowIdx, isAdmin)
         self:drawToggleControl(ctrlX, ctrlY, settingId, locked)
     elseif def.type == "int" or def.type == "number" then
         self:drawMultiControl(ctrlX, ctrlY, settingId, locked)
-    elseif def.type == "float" then
-        self:drawStepControl(ctrlX, ctrlY, settingId, locked)
     end
 
     self:drawRect(x, y, w, 0.0005, C.divider, 0.35)
@@ -809,38 +780,6 @@ function FuelSettingsPanel:drawMultiControl(rightX, y, settingId, locked)
     end
 end
 
--- ── Step control [−] $1.20/L [+] (for float settings) ────
-function FuelSettingsPanel:drawStepControl(rightX, y, settingId, locked)
-    local val    = self:getValue(settingId) or 0
-    local arrowW = 0.022
-    local labelW = MULTI_W - arrowW * 2
-    local totalX = rightX - MULTI_W
-    local leftX  = totalX
-    local midX   = totalX + arrowW
-    local rightBX = totalX + arrowW + labelW
-
-    local lHover = not locked and self:hitTest(leftX, y, arrowW, TOGGLE_H, self.mouseX, self.mouseY)
-    self:drawRect(leftX, y, arrowW, TOGGLE_H, lHover and C.back_hover or C.off_bg)
-    self:drawText(leftX + arrowW * 0.5, y + TOGGLE_H * 0.18, TS_TINY,
-        "-", lHover and C.amber or C.dim, RenderText.ALIGN_CENTER, true)
-
-    self:drawRect(midX, y, labelW, TOGGLE_H, {0.10, 0.11, 0.15, 0.90})
-    self:drawText(midX + labelW * 0.5, y + TOGGLE_H * 0.18, TS_TINY,
-        string.format("$%.2f / L", val), C.white, RenderText.ALIGN_CENTER, false)
-
-    local rHover = not locked and self:hitTest(rightBX, y, arrowW, TOGGLE_H, self.mouseX, self.mouseY)
-    self:drawRect(rightBX, y, arrowW, TOGGLE_H, rHover and C.back_hover or C.off_bg)
-    self:drawText(rightBX + arrowW * 0.5, y + TOGGLE_H * 0.18, TS_TINY,
-        "+", rHover and C.amber or C.dim, RenderText.ALIGN_CENTER, true)
-
-    if not locked then
-        self:registerClick("step_dec_" .. settingId, leftX, y, arrowW, TOGGLE_H,
-            { id = settingId, dir = -1 })
-        self:registerClick("step_inc_" .. settingId, rightBX, y, arrowW, TOGGLE_H,
-            { id = settingId, dir = 1 })
-    end
-end
-
 -- ── Mouse event ───────────────────────────────────────────
 function FuelSettingsPanel:onMouseEvent(posX, posY, isDown, isUp, button, eventUsed)
     if not self.isVisible then return false end
@@ -896,23 +835,6 @@ function FuelSettingsPanel:handleClick(id, data)
             self:requestChange(data.id, nxt)
         end
 
-    elseif id:sub(1, 9) == "step_dec_" or id:sub(1, 9) == "step_inc_" then
-        if data then
-            local cur = self:getValue(data.id) or 1.20
-            local nxt = cur + data.dir * 0.10
-            nxt = math.floor(nxt * 100 + 0.5) / 100  -- round to 2dp
-            nxt = math.max(0.10, math.min(10.0, nxt))
-            self:requestChange(data.id, nxt)
-            if self.manager and self.manager.priceEngine then
-                self.manager.priceEngine:applyToFillTypes()
-            end
-        end
-
-    elseif id == "force_tick" then
-        if self.manager then
-            self.manager:debugForceTick()
-        end
-
     elseif id == "reset_all" then
         if self:isAdmin() then
             for _, def in ipairs(FuelSettingsSchema.definitions) do
@@ -921,6 +843,7 @@ function FuelSettingsPanel:handleClick(id, data)
                 end
             end
             if self.manager.hud then self.manager.hud:updatePosition() end
+            if self.manager.onPriceSettingChanged then self.manager:onPriceSettingChanged() end
             self.manager:save()
             FuelLogger.info("FuelSettingsPanel: reset all settings to defaults")
         end

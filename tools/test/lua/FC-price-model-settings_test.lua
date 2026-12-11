@@ -171,8 +171,20 @@ do
     T.near("client: the synced price is written for display", FT_DIESEL.pricePerLiter, 1.71, 1e-12)
     local key0 = fcStateKey(pe)
     T.ok("client: the panel sees an admin", mgr.settingsPanel:isAdmin())
+    local difficultyBefore = mgr.settings.difficulty
     for _, c in ipairs(CHANGES) do mgr.settingsPanel:requestChange(c[1], c[2]) end
-    T.eq("client: the change reached the client's own settings copy (last difficulty change: 1)", mgr.settings.difficulty, 1)
+    -- A client's panel only asks: its own copy changes after the server answers (#34).
+    T.eq("client: the panel alone does not change the client's settings copy", mgr.settings.difficulty, difficultyBefore)
+    -- The server's answers arrive (the setting events, in the order asked). "enabled" is left
+    -- out: its answer also restores the map prices, which the FC-34 bar covers.
+    for _, c in ipairs(CHANGES) do
+        if c[1] ~= "enabled" then
+            local answer = FuelSettingSyncEvent.new(c[1], c[2])
+            answer.valueStr = tostring(c[2])
+            answer:run(nil)
+        end
+    end
+    T.eq("client: after the server's answers the client's own copy has the change (last difficulty change: 1)", mgr.settings.difficulty, 1)
     T.near("client: price settings change nothing in DIESEL", FT_DIESEL.pricePerLiter, 1.71, 1e-12)
     T.eq("client: price settings change no model state", fcStateKey(pe), key0)
     for d = 41, 80 do fcSetCalendar(env, (d % 12) + 1, d); mgr:update(16) end

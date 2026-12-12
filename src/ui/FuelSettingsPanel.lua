@@ -145,12 +145,16 @@ local SETTING_DESCS = {
     debugMode        = "Extra log output for troubleshooting",
 }
 
-local SEASON_NAMES  = { [0] = "Spring", [1] = "Summer", [2] = "Autumn", [3] = "Winter" }
+-- Keyed by the engine's Season values, as FuelConstants.SEASONAL is.
+local SEASON_NAMES  = {
+    [Season.SPRING] = "Spring", [Season.SUMMER] = "Summer",
+    [Season.AUTUMN] = "Autumn", [Season.WINTER] = "Winter",
+}
 local SEASON_COLORS = {
-    [0] = {0.55, 0.90, 0.45, 1.0},
-    [1] = {0.95, 0.82, 0.25, 1.0},
-    [2] = {0.90, 0.55, 0.20, 1.0},
-    [3] = {0.65, 0.80, 0.95, 1.0},
+    [Season.SPRING] = {0.55, 0.90, 0.45, 1.0},
+    [Season.SUMMER] = {0.95, 0.82, 0.25, 1.0},
+    [Season.AUTUMN] = {0.90, 0.55, 0.20, 1.0},
+    [Season.WINTER] = {0.65, 0.80, 0.95, 1.0},
 }
 
 -- ── Constructor ───────────────────────────────────────────
@@ -623,7 +627,7 @@ function FuelSettingsPanel:drawFuelTab()
 
     -- Season
     local env    = g_currentMission and g_currentMission.environment
-    local season = env and env.currentSeason or 0
+    local season = env and env.currentSeason or Season.SPRING
     local sName  = SEASON_NAMES[season] or "?"
     local sCol   = SEASON_COLORS[season] or C.white
     local sMod   = settings.seasonalEffects and FuelConstants.SEASONAL[season] or 1.0

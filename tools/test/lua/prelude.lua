@@ -51,6 +51,10 @@ function Utils.overwrittenFunction(old, new)
 end
 function Utils.getNoNil(v, d) if v == nil then return d else return v end end
 
+-- The engine's season numbers, as an in-game probe read them (FS25 1.25.1.0):
+-- Season.SPRING=1 SUMMER=2 AUTUMN=3 WINTER=4. environment.currentSeason uses them.
+Season = { SPRING = 1, SUMMER = 2, AUTUMN = 3, WINTER = 4 }
+
 g_currentMission = nil  -- each test sets its own mission stub
 g_localPlayer = nil
 MoneyType = { OTHER = 3, AI = 1, WORKER_WAGES = 2 }

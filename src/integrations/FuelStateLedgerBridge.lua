@@ -10,14 +10,16 @@
 --     safety copy, so removing the ledger later never loses data).
 --   * StateLedger absent    -> nothing changes; FS25_FuelCosts.xml is primary.
 --
--- Only the durable PRICE state lives here (currentPrice, lastDay, shock state),
--- mirroring exactly what FuelPriceEngine:saveToXML writes. The mod SETTINGS stay
+-- Only the durable PRICE model state lives here (FuelPriceEngine:getState, schema 2:
+-- generator state, x, v, events, calendar, month counter, last month's price),
+-- the same state FuelPriceEngine:saveToXML writes. A schema-1 block (the old daily
+-- model) is ignored: the start rule in FuelCostsManager:init applies. The mod SETTINGS stay
 -- with SettingsHub (FuelSettingsHubBridge), matching the state-to-StateLedger /
 -- settings-to-SettingsHub split every ecosystem mod follows.
 --
 -- On the first load after installing the ledger onto an existing save the ledger
--- has no block yet (deserialize delivers nil), so init() keeps the price it loaded
--- from FS25_FuelCosts.xml. From then on the ledger carries the price.
+-- has no block yet (deserialize delivers nil), so init() keeps the state it loaded
+-- from FS25_FuelCosts.xml. From then on the ledger carries the state.
 --
 -- The cross-mod handle is g_currentMission.stateLedger. We force an idempotent
 -- parseFile() right after registering so deserialize delivers NOW, before we apply
@@ -30,44 +32,39 @@ FuelStateLedgerBridge = FuelStateLedgerBridge or {}
 -- must be locked with Claude(A) before any release (a later rename orphans saved
 -- price state). This is the id the FuelCosts Point-4 doc specifies.
 FuelStateLedgerBridge.MODULE_ID = "FuelCosts_Price"
-FuelStateLedgerBridge.SCHEMA    = 1
+FuelStateLedgerBridge.SCHEMA    = 2
 
 FuelStateLedgerBridge.active       = false
 FuelStateLedgerBridge.delivered    = false
 FuelStateLedgerBridge.pendingState = nil
 
--- Build the price state. Mirrors exactly what FuelPriceEngine:saveToXML writes.
+-- Build the price model state. The same state FuelPriceEngine:saveToXML writes.
 function FuelStateLedgerBridge.buildState(mgr)
-    local out = { schema = FuelStateLedgerBridge.SCHEMA }
     local pe = mgr ~= nil and mgr.priceEngine or nil
-    if pe ~= nil then
-        out.currentPrice   = pe.currentPrice
-        out.lastDay        = pe.lastDay
-        out.shockActive    = pe.shockActive
-        out.shockMagnitude = pe.shockMagnitude
-        out.shockDaysLeft  = pe.shockDaysLeft
-    end
+    local out = pe ~= nil and pe:getState() or {}
+    out.schema = FuelStateLedgerBridge.SCHEMA
     return out
 end
 
--- Apply the cached ledger price into the engine, then push it to the DIESEL fill
--- type. Twin of FuelPriceEngine:loadFromXML reading from the table.
+-- Apply the cached ledger state into the engine (server), then price the month and
+-- write it. Twin of FuelPriceEngine:loadFromXML reading from the table.
 function FuelStateLedgerBridge.applyState(mgr)
     local data = FuelStateLedgerBridge.pendingState
-    if type(data) ~= "table" or mgr == nil or mgr.priceEngine == nil then return false end
-    local pe = mgr.priceEngine
-
-    if data.currentPrice   ~= nil then pe.currentPrice   = data.currentPrice   end
-    if data.lastDay        ~= nil then pe.lastDay        = data.lastDay        end
-    if data.shockActive    ~= nil then pe.shockActive    = data.shockActive    end
-    if data.shockMagnitude ~= nil then pe.shockMagnitude = data.shockMagnitude end
-    if data.shockDaysLeft  ~= nil then pe.shockDaysLeft  = data.shockDaysLeft  end
-
-    -- Re-push the loaded price onto the DIESEL fill type (init() already applied the
-    -- XML price; this overrides it with the ledger's authoritative value).
-    if pe.applyToFillTypes ~= nil then
-        pe:applyToFillTypes()
+    if type(data) ~= "table" or mgr == nil or mgr.priceEngine == nil or g_server == nil then return false end
+    if tonumber(data.schema) ~= FuelStateLedgerBridge.SCHEMA then
+        FuelLogger.info("StateLedger block '%s' has schema %s (old daily model); ignored",
+            FuelStateLedgerBridge.MODULE_ID, tostring(data.schema))
+        return false
     end
+    if not mgr.priceEngine:setState(data) then
+        FuelLogger.warning("StateLedger block '%s' is not a readable price state; ignored",
+            FuelStateLedgerBridge.MODULE_ID)
+        return false
+    end
+    -- init() already priced the XML or fresh state; this overrides it with the
+    -- ledger's authoritative state.
+    mgr:_refreshPrice(false)
+    if mgr._rememberSavedState ~= nil then mgr:_rememberSavedState() end
     return true
 end
 

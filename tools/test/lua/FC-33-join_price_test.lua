@@ -1,4 +1,4 @@
---!load: tools/test/lua/f201_model_binding.lua, tools/test/lua/f201_boot.lua, tools/test/lua/fc_net_env.lua, src/config/Constants.lua, src/config/SettingsSchema.lua, src/settings/Settings.lua, src/FuelPriceEngine.lua, src/network/NetworkEvents.lua, src/FuelContextInput.lua, src/main.lua, src/main.lua
+--!load: tools/test/lua/f201_model_binding.lua, src/FuelCostsManager.lua, tools/test/lua/f201_boot.lua, tools/test/lua/fc_net_env.lua, src/config/Constants.lua, src/config/SettingsSchema.lua, src/settings/Settings.lua, src/FuelPriceEngine.lua, src/network/NetworkEvents.lua, src/FuelContextInput.lua, src/main.lua, src/main.lua
 -- #33: a player who joins a server without NetworkSync gets the server's fuel price.
 --
 -- Through the REAL src/main.lua hooks and src/network/NetworkEvents.lua. The server
@@ -16,11 +16,14 @@
 -- request from loadMission00Finished, and FuelRequestSyncEvent:run returned on the
 -- server (inverted getIsServer check), so no answer came either way.
 
-local function priceEngine(price, shockActive, shockDaysLeft)
+-- The monthly model sends four values: the price of this month, F, last month's
+-- price and the month counter k (FuelPriceSyncEvent, getSyncValues).
+local function priceEngine(price, factor, previousPrice, k)
     local pe = FuelPriceEngine.new(FuelSettings.new())
     pe.currentPrice  = price
-    pe.shockActive   = shockActive
-    pe.shockDaysLeft = shockDaysLeft
+    pe.factor        = factor
+    pe.previousPrice = previousPrice
+    pe.k             = k
     return pe
 end
 
@@ -46,7 +49,7 @@ local serverMission = mission()
 g_currentMission = serverMission
 Mission00.load(serverMission)
 local serverMgr = g_FuelCostsManager
-serverMgr.priceEngine = priceEngine(1.85, true, 4)
+serverMgr.priceEngine = priceEngine(1.85, 1.3, 1.60, 7)
 Mission00.loadMission00Finished(serverMission)
 
 T.eq("FC33 A0 the join hook is installed once per game session", FcJoinPriceHookInstalled, true)
@@ -60,12 +63,12 @@ T.eq("FC33 A3 no broadcast to the other players", #g_server.broadcasts, 0)
 local joinEvent = joinConn.sent[1]
 g_server = nil
 g_fillTypeManager = FcNet.fillTypes(1.00, 0.50)
-local clientMgr = { priceEngine = priceEngine(1.20, false, 0), settings = FuelSettings.new() }
+local clientMgr = setmetatable({ priceEngine = priceEngine(1.20, 1.0, 1.20, 0), settings = FuelSettings.new() }, { __index = FuelCostsManager })
 g_FuelCostsManager = clientMgr
 if joinEvent ~= nil then FcNet.deliver(joinEvent, FcNet.connection(true)) end
 T.near("FC33 A4 client price is the server price", clientMgr.priceEngine.currentPrice, 1.85, 1e-6)
-T.eq("FC33 A5 client shock state", clientMgr.priceEngine.shockActive, true)
-T.eq("FC33 A6 client shock days left", clientMgr.priceEngine.shockDaysLeft, 4)
+T.near("FC33 A5 client factor F", clientMgr.priceEngine.factor, 1.3, 1e-6)
+T.eq("FC33 A6 client month counter k", clientMgr.priceEngine.k, 7)
 T.near("FC33 A7 client DIESEL shows the server price", g_fillTypeManager.types.DIESEL.pricePerLiter, 1.85, 1e-6)
 T.near("FC33 A8 client DEF follows DIESEL", g_fillTypeManager.types.DEF.pricePerLiter, 0.50 * 1.85, 1e-6)
 
@@ -76,7 +79,7 @@ serverMgr.priceEngine.currentPrice = 2.10
 local joinConn2 = FcNet.connection(false)
 FSBaseMission.sendInitialClientState(serverMission, joinConn2, { id = 3 }, { farmId = 2 })
 T.eq("FC33 A9 a second joiner gets one price event", pricesSent(joinConn2), 1)
-T.near("FC33 A10 with the price of that moment", joinConn2.sent[1] and joinConn2.sent[1].currentPrice, 2.10, 1e-6)
+T.near("FC33 A10 with the price of that moment", joinConn2.sent[1] and joinConn2.sent[1].price, 2.10, 1e-6)
 T.eq("FC33 A11 the first joiner gets nothing more", #joinConn.sent, 1)
 
 -- ---------------------------------------------------------------------------
@@ -94,7 +97,7 @@ FuelNetworkSyncBridge.active = false
 local reqFromClient = FcNet.connection(false)
 FcNet.deliver(FuelRequestSyncEvent.new(), reqFromClient)
 T.eq("FC33 C1 server answers a client's request with the price", pricesSent(reqFromClient), 1)
-T.near("FC33 C2 the answer holds the current price", reqFromClient.sent[1] and reqFromClient.sent[1].currentPrice, 2.10, 1e-6)
+T.near("FC33 C2 the answer holds the current price", reqFromClient.sent[1] and reqFromClient.sent[1].price, 2.10, 1e-6)
 local reqFromServer = FcNet.connection(true)
 FcNet.deliver(FuelRequestSyncEvent.new(), reqFromServer)
 T.eq("FC33 C3 a request that came in on a server connection gets no answer", #reqFromServer.sent, 0)
@@ -109,7 +112,7 @@ local remoteConn = FcNet.connection(false)
 FSBaseMission.sendInitialClientState(serverMission, remoteConn, { id = 6 }, { farmId = 1 })
 T.eq("FC33 E1 listen host sends one price event to the joining player", pricesSent(remoteConn), 1)
 T.eq("FC33 E2 and nothing else", #remoteConn.sent, 1)
-T.near("FC33 E3 with the host's price", remoteConn.sent[1] and remoteConn.sent[1].currentPrice, 2.10, 1e-6)
+T.near("FC33 E3 with the host's price", remoteConn.sent[1] and remoteConn.sent[1].price, 2.10, 1e-6)
 g_client = nil
 
 -- ---------------------------------------------------------------------------
@@ -128,7 +131,7 @@ local ok, err = pcall(Mission00.loadMission00Finished, clientMission)
 T.ok("FC33 D2 client loadMission00Finished runs to the end", ok, tostring(err))
 T.eq("FC33 D3 client sends no request while it loads", #toServer.sent, 0)
 T.eq("FC33 D4 client manager initialised", g_FuelCostsManager and g_FuelCostsManager.initialized, true)
-g_FuelCostsManager.priceEngine = priceEngine(1.20, false, 0)
+g_FuelCostsManager.priceEngine = priceEngine(1.20, 1.0, 1.20, 0)
 local otherConn = FcNet.connection(false)
 FSBaseMission.sendInitialClientState(clientMission, otherConn, { id = 5 }, { farmId = 1 })
 T.eq("FC33 D5 a client never sends join state", #otherConn.sent, 0)

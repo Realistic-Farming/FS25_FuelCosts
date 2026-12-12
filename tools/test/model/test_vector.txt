@@ -1,0 +1,31 @@
+# Test vector of the monthly price model, issue #35 (made by simulate.py in this folder).
+# seed 12345; x = v = 0, no events, no burn-in; the first step is period 1, then 2, 3 ... 12, 1, 2 ...;
+# Normal movement (w 1.0), Realistic difficulty, seasonal effects and market events on. F after each step.
+draws_1_to_6 0.096616528508 0.833994627387 0.947702497685 0.035878594981 0.011545853229 0.051155220275
+F month  1 period  1 1.050384386066
+F month  2 period  2 1.045297675579
+F month  3 period  3 1.050387578290
+F month  4 period  4 1.035363234591
+F month  5 period  5 1.045769481497
+F month  6 period  6 1.042689744220
+F month  7 period  7 1.065189376663
+F month  8 period  8 1.077003361105
+F month  9 period  9 1.058552827776
+F month 10 period 10 1.025057036719
+F month 11 period 11 1.085276944527
+F month 12 period 12 1.177764743863
+F month 13 period  1 1.261947980790
+F month 14 period  2 1.240771490398
+F month 15 period  3 1.208727678020
+F month 16 period  4 1.133197189657
+F month 17 period  5 1.069295711070
+F month 18 period  6 1.021729516885
+F month 19 period  7 1.019591718300
+F month 20 period  8 1.022849963290
+F month 21 period  9 0.968523915285
+F month 22 period 10 0.838566752939
+F month 23 period 11 0.779774916950
+F month 24 period 12 0.716040289804
+state_after_24 x -0.040591558668 v -0.007725463095
+event m 0.2633715001462826 b 3 a 15
+event m -0.2400670888321786 b 4 a 4

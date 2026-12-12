@@ -13,7 +13,7 @@
   M7  request check inverted back                                    the server drops the request again
   M8  request check dropped                                          a request on a server connection is answered
   M9  shared sender broadcasts instead of sending to the connection  the joining player gets nothing, everyone gets a broadcast
-  M10  shared sender drops the shock state                           the client keeps its own shock state
+  M10  shared sender drops the month counter                           the client keeps its own month counter
   M11  client check in place of the server check                     a listen host sends nothing to a joining player
   M12  re-source guard removed                                       a re-sourced main.lua stacks a second join hook: two price events
 
@@ -73,9 +73,9 @@ MUTATIONS = [
     ('M8', 'request check dropped', 'NET',
      [('    if connection:getIsServer() then return end\n    -- Server responds', '    -- Server responds', 1)]),
     ('M9', 'shared sender broadcasts instead of sending to the connection', 'NET',
-     [('        connection:sendEvent(\n            FuelPriceSyncEvent.new(pe.currentPrice, pe.shockActive, pe.shockDaysLeft)\n        )\n    end\nend\n\n-- -------------------------------------------------------\n-- FuelSettingChangeEvent', '        g_server:broadcastEvent(\n            FuelPriceSyncEvent.new(pe.currentPrice, pe.shockActive, pe.shockDaysLeft)\n        )\n    end\nend\n\n-- -------------------------------------------------------\n-- FuelSettingChangeEvent', 1)]),
-    ('M10', 'shared sender drops the shock state', 'NET',
-     [('        connection:sendEvent(\n            FuelPriceSyncEvent.new(pe.currentPrice, pe.shockActive, pe.shockDaysLeft)\n        )\n    end\nend\n\n-- -------------------------------------------------------\n-- FuelSettingChangeEvent', '        connection:sendEvent(\n            FuelPriceSyncEvent.new(pe.currentPrice)\n        )\n    end\nend\n\n-- -------------------------------------------------------\n-- FuelSettingChangeEvent', 1)]),
+     [('            connection:sendEvent(FuelPriceSyncEvent.new(price, factor, previousPrice, k))\n        end\n    end\nend\n\n-- -------------------------------------------------------\n-- FuelSettingChangeEvent', '            g_server:broadcastEvent(FuelPriceSyncEvent.new(price, factor, previousPrice, k))\n        end\n    end\nend\n\n-- -------------------------------------------------------\n-- FuelSettingChangeEvent', 1)]),
+    ('M10', 'shared sender drops the month counter', 'NET',
+     [('            connection:sendEvent(FuelPriceSyncEvent.new(price, factor, previousPrice, k))\n        end\n    end\nend\n\n-- -------------------------------------------------------\n-- FuelSettingChangeEvent', '            connection:sendEvent(FuelPriceSyncEvent.new(price, factor, previousPrice))\n        end\n    end\nend\n\n-- -------------------------------------------------------\n-- FuelSettingChangeEvent', 1)]),
     ('M11', 'client check in place of the server check', 'MAIN',
      [('    if g_FuelCostsManager == nil or g_server == nil then return end\n    if FuelNetworkSyncBridge.active', '    if g_FuelCostsManager == nil or g_client ~= nil then return end\n    if FuelNetworkSyncBridge.active', 1)]),
     ('M12', 're-source guard removed', 'MAIN',

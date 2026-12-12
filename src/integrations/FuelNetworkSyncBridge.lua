@@ -5,15 +5,15 @@
 -- =========================================================
 -- Optional bridge to FS25_NetworkSync. Fuel Costs ships standalone, so this is
 -- delegate-when-present:
---   * NetworkSync installed -> the daily price broadcast and the join-time full
---     sync route through NetworkSync's batched cycle instead of the own event
---     classes. The price is a small, once-a-day-changing value, so this is a pure
---     FULL-snapshot module (no deltas).
+--   * NetworkSync installed -> the price broadcast (after each month step and each
+--     setting change) and the join-time full sync route through NetworkSync's
+--     batched cycle instead of the own event classes. The price is a small value
+--     that changes once a game month, so this is a pure FULL-snapshot module.
 --   * NetworkSync absent    -> nothing changes; the own FuelPriceSyncEvent /
 --     FuelRequestSyncEvent carry the price exactly as before.
 --
--- onWriteState / onReadState mirror FuelPriceSyncEvent exactly (currentPrice,
--- shockActive, shockDaysLeft) so client behaviour is identical on either path.
+-- onWriteState / onReadState mirror FuelPriceSyncEvent exactly (price, F, last
+-- month's price, month counter k) so client behaviour is identical on either path.
 -- NetworkSync is transport, not persistence, so the module id / channel are not a
 -- save key: server and client always run the same registerModule call, so they
 -- agree regardless. The names still want a lock for cross-mod consistency.
@@ -33,29 +33,25 @@ FuelNetworkSyncBridge.CHANNEL   = "FuelCosts_Sync"
 FuelNetworkSyncBridge.active = false
 FuelNetworkSyncBridge._ns    = nil     -- cached handle for syncNow
 
--- Server: full price snapshot as a flat array. NetworkSync type-tags each value, so
--- the float price, the bool, and the int day count all round-trip exactly.
+-- Server: full price snapshot as a flat array of 4 numbers (no nil holes).
 local function onWriteState()
     local mgr = g_FuelCostsManager
-    local pe = mgr ~= nil and mgr.priceEngine or nil
-    if pe == nil then return { 1.20, false, 0 } end
-    return { pe.currentPrice, pe.shockActive, pe.shockDaysLeft }
+    local price, factor, previousPrice, k
+    if mgr ~= nil and mgr.getSyncValues ~= nil then price, factor, previousPrice, k = mgr:getSyncValues() end
+    if price == nil then return { 0, 1, 0, 0 } end   -- no price yet: the client ignores it
+    return { price, factor, previousPrice, k }
 end
 
 -- Client: apply the snapshot. Twin of FuelPriceSyncEvent:run.
 local function onReadState(arr)
     if type(arr) ~= "table" then return end
     local mgr = g_FuelCostsManager
-    local pe = mgr ~= nil and mgr.priceEngine or nil
-    if pe == nil then return end
-    if arr[1] ~= nil then pe.currentPrice  = arr[1] end
-    if arr[2] ~= nil then pe.shockActive   = arr[2] end
-    if arr[3] ~= nil then pe.shockDaysLeft = arr[3] end
-    pe:applyToFillTypes()
+    if mgr == nil or mgr.onPriceSync == nil or arr[1] == nil or arr[1] <= 0 then return end
+    mgr:onPriceSync(arr[1], arr[2], arr[3], arr[4])
 end
 
--- Server: push the current price immediately (called from _broadcastPrice on a day
--- change). No-op unless the bridge is active.
+-- Server: push the current price immediately (called from _broadcastPrice after a
+-- month step or a setting change). No-op unless the bridge is active.
 function FuelNetworkSyncBridge.syncNow()
     if not FuelNetworkSyncBridge.active or FuelNetworkSyncBridge._ns == nil then return false end
     FuelNetworkSyncBridge._ns:syncNow(FuelNetworkSyncBridge.MODULE_ID)

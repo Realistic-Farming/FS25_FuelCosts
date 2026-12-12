@@ -31,6 +31,11 @@ function streamWriteInt8(s, v)
     put(s, v)
 end
 function streamReadInt8(s) return take(s) end
+function streamWriteInt32(s, v)
+    assert(type(v) == "number" and v >= -2147483648 and v <= 2147483647 and math.floor(v) == v, "streamWriteInt32 out of range")
+    put(s, v)
+end
+function streamReadInt32(s) return take(s) end
 function streamWriteString(s, v) assert(type(v) == "string", "streamWriteString needs a string"); put(s, v) end
 function streamReadString(s) return take(s) end
 

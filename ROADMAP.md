@@ -59,3 +59,9 @@
 - [x] Unit tests: 427 passed, 0 failed across 9 files (on the unchanged source the new tests give 47 passed, 6 failed, and 7 files stop with a Lua error). Mutation batteries: 79 of 79 mutants killed in seven batteries. Reference model and test vector in `tools/test/model`.
 - [x] In game (FS25 1.25.1.0, single player, Zielonka, automated A/B test): development 10 passed, 19 failed (14 of the 19 only because the monthly model and its message do not exist there); this branch 30 passed, 0 failed, and 6 passed, 0 failed after a reload of its save. Not run in game: the old-save start rule.
 - [~] Not proved: multiplayer (a second machine), other maps, old-style fuel pumps, the station charge on Easy and Hard, the panel and HUD on screen. The new description text in 25 languages is not checked by native speakers.
+
+## 2026-12-09: a player who joins gets the fuel price without NetworkSync (#33)
+
+- [x] On a server without NetworkSync, a player who joins now gets the server's fuel price (with F, last month's price and the month counter) at once. Before, the player kept the client's own start price until the next game day: the client asked once, early in its load, and the server dropped the question.
+- [x] Unit tests: 540 passed, 0 failed across 11 files (new `FC-33-join_price_test.lua`, 24 checks, with a listen server and a re-sourced `main.lua`; 6 passed, 18 failed on the unchanged source). Mutation battery: 12 of 12 killed.
+- [~] Not proved: a real join on a second machine (multiplayer), and the in-game single player check of the join hook (written, not run yet).

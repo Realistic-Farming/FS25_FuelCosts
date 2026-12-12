@@ -64,3 +64,11 @@
 - [~] Multiplayer (owed): a join, a client display, an admin change on a dedicated server.
 - [ ] A join without NetworkSync gets no price until the next month (#33). A non-host admin's setting change does not reach the server (#34).
 - [ ] The new `modDesc.xml` description and the message text in 25 languages: a native-speaker check.
+
+## 2026-12-09: join price without NetworkSync (#33)
+
+- [x] `src/main.lua`: the server sends the price to a joining player from `FSBaseMission.sendInitialClientState` (installed once per game session), only when NetworkSync is not active. The client no longer sends `FuelRequestSyncEvent` from `loadMission00Finished`.
+- [x] `src/network/NetworkEvents.lua`: `FuelPriceSyncEvent.sendToConnection(connection)` sends the 4 sync values (`getSyncValues`) to one connection. `FuelRequestSyncEvent:run` answers only on the server (`if connection:getIsServer() then return end`, the check was the wrong way round) and uses the same function.
+- [x] Tests: `tools/test/lua/FC-33-join_price_test.lua` (24 checks; it loads `main.lua` twice, as a live re-source does), `tools/test/lua/fc_net_env.lua` (network test fixture), `tools/test/mutate_fc_33_join_price.py` (12 mutants, all killed). Suite 540 passed, 0 failed.
+- [~] Multiplayer join on a second machine (owed). In game, single player: the join hook check is written, not run yet.
+- [ ] A joining player does not get the shared settings (the area of #34).

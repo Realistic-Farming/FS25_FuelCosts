@@ -6,7 +6,7 @@
 --                                              after each month step and each setting change
 --   FuelSettingSyncEvent    Server → Clients   broadcast setting changes
 --   FuelSettingChangeEvent  Client → Server    request a setting change (admin validated)
---   FuelRequestSyncEvent    Client → Server    request full state on join
+--   FuelRequestSyncEvent    Client → Server    request the price (the server also sends it on join)
 -- =========================================================
 
 -- -------------------------------------------------------
@@ -50,6 +50,17 @@ function FuelPriceSyncEvent:run(connection)
     if g_FuelCostsManager and g_FuelCostsManager.onPriceSync then
         g_FuelCostsManager:onPriceSync(self.price, self.factor, self.previousPrice, self.k)
         FuelLogger.debug("Price sync received: $%.4f/L", self.price)
+    end
+end
+
+-- Server: send the current price to one client. Used when a player joins
+-- (main.lua, FSBaseMission.sendInitialClientState) and to answer FuelRequestSyncEvent.
+function FuelPriceSyncEvent.sendToConnection(connection)
+    if g_FuelCostsManager and g_FuelCostsManager.getSyncValues then
+        local price, factor, previousPrice, k = g_FuelCostsManager:getSyncValues()
+        if price ~= nil then
+            connection:sendEvent(FuelPriceSyncEvent.new(price, factor, previousPrice, k))
+        end
     end
 end
 
@@ -204,14 +215,11 @@ function FuelRequestSyncEvent:readStream(streamId, connection)
 end
 
 function FuelRequestSyncEvent:run(connection)
-    if not connection:getIsServer() then return end
+    -- Only the server answers. On the server, the connection to a client
+    -- returns false from getIsServer().
+    if connection:getIsServer() then return end
     -- Server responds to joining client with full price snapshot
-    if g_FuelCostsManager and g_FuelCostsManager.getSyncValues then
-        local price, factor, previousPrice, k = g_FuelCostsManager:getSyncValues()
-        if price ~= nil then
-            connection:sendEvent(FuelPriceSyncEvent.new(price, factor, previousPrice, k))
-        end
-    end
+    FuelPriceSyncEvent.sendToConnection(connection)
 end
 
 -- -------------------------------------------------------

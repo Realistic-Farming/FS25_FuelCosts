@@ -186,16 +186,28 @@ local function loadedMission(mission, node)
     FuelNetworkSyncBridge.register(fcm)
 
     fcm:registerConsoleCommands()
-    -- Client join sync: when NetworkSync is active it delivers the full price state
-    -- to joining clients, so the own request event is only the fallback path.
-    if g_client ~= nil and g_server == nil and not FuelNetworkSyncBridge.active then
-        g_client:getServerConnection():sendEvent(FuelRequestSyncEvent.new())
-    end
+    -- Client join sync: the server sends the price when the player joins (see
+    -- sendJoinPrice below), so the client sends no request from here.
 
     -- RSF-F201 post-load catch-up: one PLAYER reconciliation if the local owning
     -- player and the native PLAYER context already exist. Also retires this
     -- mod's own HUD hide/move rows now that MasterHUD (if present) is published.
     FuelContextInput.catchUpPlayer(inputRecord, FC_PLAYER_SPECS)
+end
+
+-- -------------------------------------------------------
+-- FSBaseMission.sendInitialClientState  (server: price to a joining player)
+-- -------------------------------------------------------
+-- The engine calls this on the server once for each player who joins, after
+-- the connection of that player is ready for events. When NetworkSync is
+-- active it delivers the full price state to joining clients, so the own
+-- event is only the fallback path. The manager is resolved live and the hook
+-- is installed once per game session, so a re-sourced copy of this file does
+-- not send the price twice.
+local function sendJoinPrice(mission, connection, user, farm)
+    if g_FuelCostsManager == nil or g_server == nil then return end
+    if FuelNetworkSyncBridge.active then return end
+    FuelPriceSyncEvent.sendToConnection(connection)
 end
 
 -- -------------------------------------------------------
@@ -220,6 +232,10 @@ end
 -- -------------------------------------------------------
 Mission00.load                  = Utils.prependedFunction(Mission00.load,                  load)
 Mission00.loadMission00Finished = Utils.appendedFunction(Mission00.loadMission00Finished,  loadedMission)
+if not FcJoinPriceHookInstalled then
+    FcJoinPriceHookInstalled = true
+    FSBaseMission.sendInitialClientState = Utils.appendedFunction(FSBaseMission.sendInitialClientState, sendJoinPrice)
+end
 
 -- ---------------------------------------------------------
 -- Realistic Farming Control Center: publish a runnable delegate.

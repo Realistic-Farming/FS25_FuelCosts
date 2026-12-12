@@ -338,15 +338,25 @@ function FuelSettingsPanel:requestChange(id, value)
         return
     end
 
+    -- A client sends the change to the server, which applies it and sends it to all players.
+    if g_server == nil then
+        FuelSettingChangeEvent.sendToServer(id, value)
+        return
+    end
+    self:applySharedChange(id, value)
+end
+
+-- Server or single player: apply a shared setting, save it, and send it to the clients.
+function FuelSettingsPanel:applySharedChange(id, value)
     self.manager.settings[id] = value
     -- On the server (single player, host) price settings reprice at once (no draw, no
     -- state change), and the manager writes the map prices back when the mod is
-    -- disabled. On a client this changes only the client's own copy: requestChange sends
-    -- no event to the server (#34).
+    -- disabled; onPriceSettingChanged also sends the price to the clients, once.
     if self.manager.onPriceSettingChanged then
         self.manager:onPriceSettingChanged()
     end
     self.manager:save()
+    g_server:broadcastEvent(FuelSettingSyncEvent.new(id, value))
 end
 
 -- ── Drawing helpers ───────────────────────────────────────

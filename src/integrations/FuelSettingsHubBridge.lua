@@ -26,14 +26,13 @@ FuelSettingsHubBridge = FuelSettingsHubBridge or {}
 -- to the uiId if it is not translated.
 -- BUILD 17:48 (George CLOSED DESIGN 17:40 item 3): the human names, because the tablet renders
 -- this string as-is and the mod shipped no _short key for any of them, so every row read as its
--- raw uiId: "fc_enabled", "fc_basePrice". Keyed by SCHEMA ID, which is stable, rather than by uiId.
+-- raw uiId: "fc_enabled", "fc_difficulty". Keyed by SCHEMA ID, which is stable, rather than by uiId.
 local HUMAN_LABEL = {
     enabled           = "Fuel Costs Enabled",
-    baseFuelPrice     = "Base Fuel Price",
     difficulty        = "Difficulty",
-    priceVolatility   = "Price Volatility",
+    priceVolatility   = "Price Movement",
     seasonalEffects   = "Seasonal Effects",
-    marketShocks      = "Market Shocks",
+    marketShocks      = "Market Events",
     showNotifications = "Show Notifications",
     hudEnabled        = "HUD Enabled",
     hudPosition       = "HUD Position",
@@ -65,6 +64,9 @@ local function resolveLabel(def)
     return base
 end
 
+-- Settings that change the price of the month.
+local PRICE_KEYS = { enabled = true, difficulty = true, priceVolatility = true, seasonalEffects = true, marketShocks = true }
+
 local function applyChange(key, value)
     local mgr = g_FuelCostsManager
     if mgr == nil or mgr.settings == nil then return end
@@ -72,6 +74,10 @@ local function applyChange(key, value)
     -- HUD-affecting keys need an immediate reposition; everything else is read live.
     if (key == "hudEnabled" or key == "hudPosition") and mgr.hud ~= nil and mgr.hud.updatePosition ~= nil then
         mgr.hud:updatePosition()
+    end
+    -- Price settings reprice at once on the server (no draw, no state change).
+    if PRICE_KEYS[key] and mgr.onPriceSettingChanged ~= nil then
+        mgr:onPriceSettingChanged()
     end
 end
 

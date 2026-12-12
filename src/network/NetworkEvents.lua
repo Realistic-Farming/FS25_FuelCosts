@@ -2,7 +2,8 @@
 -- FS25 Realistic Fuel Costs - NetworkEvents
 -- =========================================================
 -- Events:
---   FuelPriceSyncEvent      Server → Clients   broadcast price on day change
+--   FuelPriceSyncEvent      Server → Clients   price, F, last month's price and month counter k,
+--                                              after each month step and each setting change
 --   FuelSettingSyncEvent    Server → Clients   broadcast setting changes
 --   FuelSettingChangeEvent  Client → Server    request a setting change (admin validated)
 --   FuelRequestSyncEvent    Client → Server    request full state on join
@@ -19,35 +20,36 @@ function FuelPriceSyncEvent.emptyNew()
     return Event.new(FuelPriceSyncEvent_mt)
 end
 
-function FuelPriceSyncEvent.new(currentPrice, shockActive, shockDaysLeft)
+-- Four values, none of which tells the future: the price of this month, F (the
+-- price over normal), last month's price, and k (months stepped since the start).
+function FuelPriceSyncEvent.new(price, factor, previousPrice, k)
     local self = FuelPriceSyncEvent.emptyNew()
-    self.currentPrice  = currentPrice  or 1.20
-    self.shockActive   = shockActive   or false
-    self.shockDaysLeft = shockDaysLeft or 0
+    self.price         = price or 0
+    self.factor        = factor or 1
+    self.previousPrice = previousPrice or self.price
+    self.k             = k or 0
     return self
 end
 
 function FuelPriceSyncEvent:writeStream(streamId, connection)
-    streamWriteFloat32(streamId, self.currentPrice)
-    streamWriteBool(streamId, self.shockActive)
-    streamWriteInt8(streamId, self.shockDaysLeft)
+    streamWriteFloat32(streamId, self.price)
+    streamWriteFloat32(streamId, self.factor)
+    streamWriteFloat32(streamId, self.previousPrice)
+    streamWriteInt32(streamId, self.k)
 end
 
 function FuelPriceSyncEvent:readStream(streamId, connection)
-    self.currentPrice  = streamReadFloat32(streamId)
-    self.shockActive   = streamReadBool(streamId)
-    self.shockDaysLeft = streamReadInt8(streamId)
+    self.price         = streamReadFloat32(streamId)
+    self.factor        = streamReadFloat32(streamId)
+    self.previousPrice = streamReadFloat32(streamId)
+    self.k             = streamReadInt32(streamId)
     self:run(connection)
 end
 
 function FuelPriceSyncEvent:run(connection)
-    if g_FuelCostsManager and g_FuelCostsManager.priceEngine then
-        local pe = g_FuelCostsManager.priceEngine
-        pe.currentPrice  = self.currentPrice
-        pe.shockActive   = self.shockActive
-        pe.shockDaysLeft = self.shockDaysLeft
-        pe:applyToFillTypes()
-        FuelLogger.debug("Price sync received: $%.4f/L", self.currentPrice)
+    if g_FuelCostsManager and g_FuelCostsManager.onPriceSync then
+        g_FuelCostsManager:onPriceSync(self.price, self.factor, self.previousPrice, self.k)
+        FuelLogger.debug("Price sync received: $%.4f/L", self.price)
     end
 end
 
@@ -156,11 +158,11 @@ end
 function FuelRequestSyncEvent:run(connection)
     if not connection:getIsServer() then return end
     -- Server responds to joining client with full price snapshot
-    if g_FuelCostsManager and g_FuelCostsManager.priceEngine then
-        local pe = g_FuelCostsManager.priceEngine
-        connection:sendEvent(
-            FuelPriceSyncEvent.new(pe.currentPrice, pe.shockActive, pe.shockDaysLeft)
-        )
+    if g_FuelCostsManager and g_FuelCostsManager.getSyncValues then
+        local price, factor, previousPrice, k = g_FuelCostsManager:getSyncValues()
+        if price ~= nil then
+            connection:sendEvent(FuelPriceSyncEvent.new(price, factor, previousPrice, k))
+        end
     end
 end
 

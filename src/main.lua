@@ -307,7 +307,7 @@ if FSCareerMissionInfo and FSCareerMissionInfo.saveToXMLFile then
                and g_currentMission.missionDynamicInfo.isMultiplayer then
                 if g_server == nil then return end
             end
-            if fcm then fcm:save() end
+            if fcm then fcm:save(true) end
         end
     )
 end

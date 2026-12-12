@@ -11,9 +11,8 @@ FuelSettingsSchema = FuelSettingsSchema or {}
 FuelSettingsSchema.definitions = {
     -- { id, type, default, uiId, localOnly }
     { id = "enabled",           type = "bool",   default = true,        uiId = "fc_enabled"           },
-    { id = "baseFuelPrice",     type = "float",  default = 1.20,        uiId = "fc_basePrice"         },
     { id = "difficulty",        type = "int",    default = 2,           uiId = "fc_difficulty"        },
-    { id = "priceVolatility",   type = "int",    default = 2,           uiId = "fc_volatility"        },
+    { id = "priceVolatility",   type = "int",    default = 3,           uiId = "fc_volatility"        },
     { id = "seasonalEffects",   type = "bool",   default = true,        uiId = "fc_seasonal"          },
     { id = "marketShocks",      type = "bool",   default = true,        uiId = "fc_shocks"            },
     { id = "showNotifications", type = "bool",   default = true,        uiId = "fc_notifications",    localOnly = true },
@@ -31,8 +30,8 @@ end
 -- difficulty index → Constants key
 FuelSettingsSchema.DIFFICULTY_MAP = { "SIMPLE", "REALISTIC", "HARDCORE" }
 
--- volatility index → Constants key
-FuelSettingsSchema.VOLATILITY_MAP = { "NONE", "LOW", "MEDIUM", "HIGH" }
+-- priceVolatility index → FuelConstants.MOVEMENT key (the size of monthly price moves)
+FuelSettingsSchema.VOLATILITY_MAP = { "NONE", "LOW", "NORMAL", "HIGH" }
 
 -- hudPosition index → anchor
 -- Wizard 2026-08-21: index 1 is now the factory suite home (see FuelHUD.FACTORY_*),

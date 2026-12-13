@@ -65,3 +65,9 @@
 - [x] On a server without NetworkSync, a player who joins now gets the server's fuel price (with F, last month's price and the month counter) at once. Before, the player kept the client's own start price until the next game day: the client asked once, early in its load, and the server dropped the question.
 - [x] Unit tests: 540 passed, 0 failed across 11 files (new `FC-33-join_price_test.lua`, 24 checks, with a listen server and a re-sourced `main.lua`; 6 passed, 18 failed on the unchanged source). Mutation battery: 12 of 12 killed.
 - [~] Not proved: a real join on a second machine (multiplayer), and the in-game single player check of the join hook (written, not run yet).
+
+## 2026-12-13: money shows in the game's currency (FC-T8, currency part)
+
+- [x] The fill message, the monthly price message, the HUD price and the price on the Fuel tab show money in the currency the player chose in the game settings (dollar, euro or pound), the sign in front and the game's own decimal and thousands separators, as many base game screens show money. The price per litre keeps its 4 decimals and the cost its 2. Before, three of them and the `FuelCostsTestNotif` test message showed a fixed "$", and the monthly message showed no sign. The number does not change: the game adds only the sign.
+- [x] Unit tests: new `FC-currency-format_test.lua`, 37 checks, with the game's currency sign and separators; on the unchanged source 7 passed, 11 failed, and the file stopped with a Lua error. New `currency-format-check.mjs` checks every language of `modDesc.xml`: 106 problems on the unchanged source, 0 now. Mutation battery: 21 of 21 killed. Suite 577 passed, 0 failed (540 on the unchanged source plus the 37 new checks).
+- [~] Not proved: in game with euro and pound set, and multiplayer.

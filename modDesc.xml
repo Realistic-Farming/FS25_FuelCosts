@@ -119,60 +119,60 @@
             <vi>⛽ Đang đổ xăng...</vi>
         </text>
         <text name="fc_notification_fill">
-            <en>Fuelled %.0fL — $%.2f</en>
-            <de>Betankt %.0fL — $%.2f</de>
-            <fr>Ravitaillé %.0fL — $%.2f</fr>
-            <nl>Bijgetankt %.0fL — $%.2f</nl>
-            <it>Rifornito %.0fL — $%.2f</it>
-            <pl>Zatankowano %.0fL — $%.2f</pl>
-            <es>Repostado %.0fL — $%.2f</es>
-            <ea>Repostado %.0fL — $%.2f</ea>
-            <pt>Abastecido %.0fL — $%.2f</pt>
-            <br>Abastecido %.0fL — $%.2f</br>
-            <ru>Заправлено %.0fл — $%.2f</ru>
-            <uk>Заправлено %.0fл — $%.2f</uk>
-            <cz>Natankováno %.0fL — $%.2f</cz>
-            <hu>Feltöltve %.0fL — $%.2f</hu>
-            <ro>Alimentat %.0fL — $%.2f</ro>
-            <tr>Yakıt alındı %.0fL — $%.2f</tr>
-            <fi>Tankattu %.0fL — $%.2f</fi>
-            <no>Tanket %.0fL — $%.2f</no>
-            <sv>Tankat %.0fL — $%.2f</sv>
-            <da>Tanket %.0fL — $%.2f</da>
-            <kr>연료 보충 %.0fL — $%.2f</kr>
-            <jp>給油 %.0fL — $%.2f</jp>
-            <ct>加油 %.0fL — $%.2f</ct>
-            <fc>加油 %.0fL — $%.2f</fc>
-            <id>Diisi %.0fL — $%.2f</id>
-            <vi>Đã đổ xăng %.0fL — $%.2f</vi>
+            <en>Fuelled %.0fL, %s</en>
+            <de>Betankt %.0fL, %s</de>
+            <fr>Ravitaillé %.0fL, %s</fr>
+            <nl>Bijgetankt %.0fL, %s</nl>
+            <it>Rifornito %.0fL, %s</it>
+            <pl>Zatankowano %.0fL, %s</pl>
+            <es>Repostado %.0fL, %s</es>
+            <ea>Repostado %.0fL, %s</ea>
+            <pt>Abastecido %.0fL, %s</pt>
+            <br>Abastecido %.0fL, %s</br>
+            <ru>Заправлено %.0fл, %s</ru>
+            <uk>Заправлено %.0fл, %s</uk>
+            <cz>Natankováno %.0fL, %s</cz>
+            <hu>Feltöltve %.0fL, %s</hu>
+            <ro>Alimentat %.0fL, %s</ro>
+            <tr>Yakıt alındı %.0fL, %s</tr>
+            <fi>Tankattu %.0fL, %s</fi>
+            <no>Tanket %.0fL, %s</no>
+            <sv>Tankat %.0fL, %s</sv>
+            <da>Tanket %.0fL, %s</da>
+            <kr>연료 보충 %.0fL, %s</kr>
+            <jp>給油 %.0fL, %s</jp>
+            <ct>加油 %.0fL, %s</ct>
+            <fc>加油 %.0fL, %s</fc>
+            <id>Diisi %.0fL, %s</id>
+            <vi>Đã đổ xăng %.0fL, %s</vi>
         </text>
         <text name="fc_notification_month">
-            <en>Diesel this month: %.2f/L (%+.0f%%)</en>
-            <de>Diesel diesen Monat: %.2f/L (%+.0f%%)</de>
-            <fr>Gazole ce mois-ci : %.2f/L (%+.0f%%)</fr>
-            <nl>Diesel deze maand: %.2f/L (%+.0f%%)</nl>
-            <it>Gasolio questo mese: %.2f/L (%+.0f%%)</it>
-            <pl>Olej napędowy w tym miesiącu: %.2f/L (%+.0f%%)</pl>
-            <es>Diésel este mes: %.2f/L (%+.0f%%)</es>
-            <ea>Diésel este mes: %.2f/L (%+.0f%%)</ea>
-            <pt>Gasóleo este mês: %.2f/L (%+.0f%%)</pt>
-            <br>Diesel este mês: %.2f/L (%+.0f%%)</br>
-            <ru>Дизель в этом месяце: %.2f/л (%+.0f%%)</ru>
-            <uk>Дизель цього місяця: %.2f/л (%+.0f%%)</uk>
-            <cz>Nafta tento měsíc: %.2f/L (%+.0f%%)</cz>
-            <hu>Dízel ebben a hónapban: %.2f/L (%+.0f%%)</hu>
-            <ro>Motorină luna aceasta: %.2f/L (%+.0f%%)</ro>
-            <tr>Bu ay dizel: %.2f/L (%+.0f%%)</tr>
-            <fi>Diesel tässä kuussa: %.2f/L (%+.0f%%)</fi>
-            <no>Diesel denne måneden: %.2f/L (%+.0f%%)</no>
-            <sv>Diesel denna månad: %.2f/L (%+.0f%%)</sv>
-            <da>Diesel denne måned: %.2f/L (%+.0f%%)</da>
-            <kr>이번 달 디젤: %.2f/L (%+.0f%%)</kr>
-            <jp>今月の軽油: %.2f/L (%+.0f%%)</jp>
-            <ct>本月柴油：%.2f/L (%+.0f%%)</ct>
-            <fc>本月柴油：%.2f/L (%+.0f%%)</fc>
-            <id>Solar bulan ini: %.2f/L (%+.0f%%)</id>
-            <vi>Dầu diesel tháng này: %.2f/L (%+.0f%%)</vi>
+            <en>Diesel this month: %s/L (%+.0f%%)</en>
+            <de>Diesel diesen Monat: %s/L (%+.0f%%)</de>
+            <fr>Gazole ce mois-ci : %s/L (%+.0f%%)</fr>
+            <nl>Diesel deze maand: %s/L (%+.0f%%)</nl>
+            <it>Gasolio questo mese: %s/L (%+.0f%%)</it>
+            <pl>Olej napędowy w tym miesiącu: %s/L (%+.0f%%)</pl>
+            <es>Diésel este mes: %s/L (%+.0f%%)</es>
+            <ea>Diésel este mes: %s/L (%+.0f%%)</ea>
+            <pt>Gasóleo este mês: %s/L (%+.0f%%)</pt>
+            <br>Diesel este mês: %s/L (%+.0f%%)</br>
+            <ru>Дизель в этом месяце: %s/л (%+.0f%%)</ru>
+            <uk>Дизель цього місяця: %s/л (%+.0f%%)</uk>
+            <cz>Nafta tento měsíc: %s/L (%+.0f%%)</cz>
+            <hu>Dízel ebben a hónapban: %s/L (%+.0f%%)</hu>
+            <ro>Motorină luna aceasta: %s/L (%+.0f%%)</ro>
+            <tr>Bu ay dizel: %s/L (%+.0f%%)</tr>
+            <fi>Diesel tässä kuussa: %s/L (%+.0f%%)</fi>
+            <no>Diesel denne måneden: %s/L (%+.0f%%)</no>
+            <sv>Diesel denna månad: %s/L (%+.0f%%)</sv>
+            <da>Diesel denne måned: %s/L (%+.0f%%)</da>
+            <kr>이번 달 디젤: %s/L (%+.0f%%)</kr>
+            <jp>今月の軽油: %s/L (%+.0f%%)</jp>
+            <ct>本月柴油：%s/L (%+.0f%%)</ct>
+            <fc>本月柴油：%s/L (%+.0f%%)</fc>
+            <id>Solar bulan ini: %s/L (%+.0f%%)</id>
+            <vi>Dầu diesel tháng này: %s/L (%+.0f%%)</vi>
         </text>
         <text name="fc_setting_enabled">
             <en>Enable Fuel Costs</en>

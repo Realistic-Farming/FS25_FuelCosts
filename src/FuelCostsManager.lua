@@ -259,18 +259,17 @@ function FuelCostsManager:_updateRefuelDetection(dt)
     self._prevDieselLevel = level
     self._trackedVehicle  = vehicle
 
-    -- Session-end timer: fires "X litres — $Y" after 1.5 s of no fill activity
+    -- Session-end timer: fires "Fuelled X L, <cost>" after 1.5 s of no fill activity;
+    -- the cost is in the player's currency (FuelConstants.formatMoney).
     if self._wasFueling then
         self._fuelStopTimer = self._fuelStopTimer + dt / 1000
         if self._fuelStopTimer >= 1.5 then
             self._wasFueling = false
             FuelLogger.debug("Notif: refuel session ENDED — %.1fL added", self._fuelSessionAdded)
             if self._fuelSessionAdded > 0.1 then
-                local cost   = self._fuelSessionAdded * self.priceEngine:getDisplayPrice()
-                local modEnv = g_modEnvironments and g_modEnvironments[(FcModName or g_currentModName)]
-                local i18n   = (modEnv and modEnv.i18n) or g_i18n
-                local fmt    = (i18n and i18n:getText("fc_notification_fill")) or "Fuelled %.0fL — $%.2f"
-                self.hud:flash(string.format(fmt, self._fuelSessionAdded, cost))
+                local cost = self._fuelSessionAdded * self.priceEngine:getDisplayPrice()
+                local text = self:_fillText(self._fuelSessionAdded, cost)
+                if text ~= nil then self.hud:flash(text) end
             end
             self._fuelSessionAdded = 0
             self._fuelStopTimer    = 0
@@ -278,12 +277,28 @@ function FuelCostsManager:_updateRefuelDetection(dt)
     end
 end
 
+-- "Fuelled 100L, $ 153.00": the fill message, with the cost in the player's currency.
+-- A missing text falls back to English; a translation that does not take the cost as
+-- text (an old "%.2f") gives nil, so no message, never an error out of update.
+function FuelCostsManager:_fillText(litres, cost)
+    local modEnv = g_modEnvironments and g_modEnvironments[(FcModName or g_currentModName)]
+    local i18n   = (modEnv and modEnv.i18n) or g_i18n
+    local fmt    = i18n and i18n:getText("fc_notification_fill")
+    if type(fmt) ~= "string" or fmt == "" or fmt == "fc_notification_fill" or not string.find(fmt, "%%") then
+        fmt = "Fuelled %.0fL, %s"
+    end
+    local ok, text = pcall(string.format, fmt, litres, FuelConstants.formatMoney(cost, 2))
+    if ok then return text end
+    return nil
+end
+
 -- -------------------------------------------------------
 -- Monthly price notification
 -- -------------------------------------------------------
 
--- "Diesel this month: 1.55/L (+3%)": the price and its ratio to normal. Nothing about
--- market events (size, direction, age) is shown: that would tell the future.
+-- "Diesel this month: $ 1.55/L (+3%)": the price, in the player's currency, and its
+-- ratio to normal. Nothing about market events (size, direction, age) is shown: that
+-- would tell the future.
 function FuelCostsManager:_notifyMonth()
     if not self.settings.showNotifications or not self.settings.enabled then return end
     local pe = self.priceEngine
@@ -291,13 +306,13 @@ function FuelCostsManager:_notifyMonth()
     local i18n   = (modEnv and modEnv.i18n) or g_i18n
     local fmt = i18n and i18n:getText("fc_notification_month")
     if type(fmt) ~= "string" or fmt == "" or fmt == "fc_notification_month" or not string.find(fmt, "%%") then
-        fmt = "Diesel this month: %.2f/L (%+.0f%%)"
+        fmt = "Diesel this month: %s/L (%+.0f%%)"
     end
     -- Round the size, half away from zero, the same way up and down; never "-0%".
     local f = pe.factor or 1
     local pct = math.floor(math.abs(f - 1) * 100 + 0.5 + 1e-9)
     if f < 1 and pct > 0 then pct = -pct end
-    local ok, text = pcall(string.format, fmt, pe:getDisplayPrice(), pct)
+    local ok, text = pcall(string.format, fmt, FuelConstants.formatMoney(pe:getDisplayPrice(), 2), pct)
     if ok then
         local status = pe:getPriceStatus()
         local col = status == "cheap" and {0.40, 0.85, 0.40, 1.0}
@@ -464,6 +479,6 @@ end
 
 function FuelCostsManager:consoleTestNotif()
     self.hud:flash("⛽ Refueling...", {0.55, 0.80, 0.95, 1.0}, 2.5)
-    self.hud:flash("Fuelled 50L — $60.00")
+    self.hud:flash(self:_fillText(50, 60) or "Fuelled 50L")
     FuelLogger.info("Test notifications fired — check screen for flash")
 end

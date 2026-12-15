@@ -430,7 +430,7 @@ function FuelHUD:draw()
     setTextColor(col[1], col[2], col[3], col[4])
     setTextBold(true)
     renderText(self.posX + pad, self.posY + h * 0.15, fs,
-        string.format("$%.4f/L", price))
+        FuelConstants.formatMoney(price, 4) .. "/L")
 
     -- Trend indicator (ASCII — right-aligned in box)
     local trend = self.priceEngine:getTrend()

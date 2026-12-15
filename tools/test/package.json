@@ -9,6 +9,6 @@
     "fengari": "^0.1.4"
   },
   "scripts": {
-    "test": "node run-tests.mjs"
+    "test": "node run-tests.mjs && node currency-format-check.mjs"
   }
 }

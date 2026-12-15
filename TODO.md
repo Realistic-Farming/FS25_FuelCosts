@@ -72,3 +72,11 @@
 - [x] Tests: `tools/test/lua/FC-33-join_price_test.lua` (24 checks; it loads `main.lua` twice, as a live re-source does), `tools/test/lua/fc_net_env.lua` (network test fixture), `tools/test/mutate_fc_33_join_price.py` (12 mutants, all killed). Suite 540 passed, 0 failed.
 - [~] Multiplayer join on a second machine (owed). In game, single player: the join hook check is written, not run yet.
 - [ ] A joining player does not get the shared settings (the area of #34).
+
+## 2026-12-13: money in the game's currency (FC-T8, currency part)
+
+- [x] `src/config/Constants.lua`: `FuelConstants.formatMoney(value, decimals)` builds the money text as many base game screens do (short currency sign from `g_i18n:getCurrencySymbol(true)` in front, a non-breaking space, the game's thousands and decimal separators), with fixed decimals; a plain number (no sign) when the sign function is missing or fails. It does not call `g_i18n:formatMoney`, which drops trailing zeros. `src/FuelHUD.lua`, `src/ui/FuelSettingsPanel.lua`: the price per litre uses it (4 decimals). `src/FuelCostsManager.lua`: the fill message (new `_fillText`, also used by the `FuelCostsTestNotif` console command) and the monthly message pass the money as text (2 decimals), with an English fallback for a missing text and no error out of `update` on an old translation.
+- [x] `modDesc.xml`: `fc_notification_fill` and `fc_notification_month` take the money as `%s` in all 26 languages; the fixed "$" and the dash separator are gone.
+- [x] Tests: `tools/test/lua/FC-currency-format_test.lua` (37 checks), `tools/test/currency-format-check.mjs` (run by `npm test`), `tools/test/mutate_fc_currency_format.py` (21 mutants, all killed).
+- [~] In game with euro and pound set; multiplayer.
+- [ ] FertilizerDepot prints the Fuel Costs price with its own fixed "$" (`DepotDialog.lua:268`): its own fix.

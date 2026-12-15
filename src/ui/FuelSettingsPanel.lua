@@ -566,7 +566,7 @@ function FuelSettingsPanel:drawFuelTab()
 
         -- Big price number
         self:drawText(CX + CW * 0.5, cardY + cardH * 0.40, TS_PRICE,
-            string.format("$%.4f / L", price), priceCol, RenderText.ALIGN_CENTER, true)
+            FuelConstants.formatMoney(price, 4) .. " / L", priceCol, RenderText.ALIGN_CENTER, true)
 
         -- Status badge
         local badgeLabel = status == "cheap" and "[ CHEAP ]"

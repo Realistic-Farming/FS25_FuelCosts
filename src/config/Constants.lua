@@ -87,3 +87,39 @@ FuelConstants = {
         XML_KEY             = "fuelCosts",
     },
 }
+
+-- Money in the currency the player chose in the game settings (MONEY_UNIT), shown the
+-- way many base game screens show it (the buying station and animal dealer dialogs, for
+-- example): the short currency sign in front, a non-breaking space, then the number with
+-- the game's thousands and decimal separators (engine I18N.lua: formatMoney 403-413,
+-- getCurrencySymbol 415-427, separators from the language file 57-62). The sign is all
+-- that changes: the engine does not convert the value (I18N:getCurrency, the one user of
+-- the currency factor, has no caller in the game scripts).
+-- The number is built here, not by g_i18n:formatMoney, because formatMoney drops
+-- trailing zeros (formatNumber starts from tostring, I18N.lua:388-398), so a price of
+-- 1.50 would show as "1.5" and the HUD text would change width from month to month.
+-- With no currency sign at hand the number shows with no sign, never "$".
+-- It lives here, not in FuelHUD, because every file that prints money loads this one first.
+local NBSP = "\194\160"
+function FuelConstants.formatMoney(value, decimals)
+    value = tonumber(value) or 0
+    decimals = math.max(0, math.floor(tonumber(decimals) or 2))
+    local i18n = g_i18n
+    local group = (i18n ~= nil and type(i18n.thousandsGroupingChar) == "string") and i18n.thousandsGroupingChar or ","
+    local point = (i18n ~= nil and type(i18n.decimalSeparator) == "string") and i18n.decimalSeparator or "."
+    local digits = string.format("%." .. decimals .. "f", math.abs(value))
+    local whole, frac = string.match(digits, "^(%d+)%.?(%d*)$")
+    if whole == nil then return digits end   -- inf or nan
+    whole = string.reverse((string.gsub(string.reverse(whole), "(%d%d%d)", "%1" .. group)))
+    if string.sub(whole, 1, #group) == group then whole = string.sub(whole, #group + 1) end
+    local text = whole
+    if frac ~= "" then text = text .. point .. frac end
+    if value < 0 and tonumber(digits) ~= 0 then text = "-" .. text end
+    if i18n ~= nil and type(i18n.getCurrencySymbol) == "function" then
+        local ok, sign = pcall(i18n.getCurrencySymbol, i18n, true)
+        if ok and type(sign) == "string" and sign ~= "" then
+            return sign .. NBSP .. text
+        end
+    end
+    return text
+end
